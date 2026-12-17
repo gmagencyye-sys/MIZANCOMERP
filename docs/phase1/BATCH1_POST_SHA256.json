@@ -1,0 +1,92 @@
+{
+  "snapshot": "PHASE1_BATCH1_POST_EXECUTION",
+  "generatedAtUtc": "2026-12-11T22:36:52.237Z",
+  "fileCount": 213,
+  "appFileCount": 168,
+  "appTreeSha256": "322cce6264e8817f3ac06504366303512d51ed17b0986087713510706bf309e0",
+  "phase0Integrity": {
+    "baselineJsonUnchanged": true,
+    "baselineReportUnchanged": true,
+    "roomV8SchemaUnchanged": true,
+    "roomV8SchemaSha256": "c86a20fe1e0209d3de5582fa7a97c21136b11fbd731f81b393d4e3737f8dba2d"
+  },
+  "diffSummary": {
+    "addedCount": 4,
+    "modifiedCount": 7,
+    "deletedCount": 0
+  },
+  "added": [
+    {
+      "path": ".env",
+      "bytes": 1,
+      "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "path": "app/src/main/java/com/example/domain/inventory/WarehouseManagementRules.kt",
+      "bytes": 7498,
+      "sha256": "f33be86d3a7c2f070a211b60f44bf2a6a0244c62468137f223b7054ecb2e4794"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/screens/WarehouseCrudComponents.kt",
+      "bytes": 35393,
+      "sha256": "bab1f93b18530edfc223631257f86b76707792cb0add82cb81d71f0ab288481e"
+    },
+    {
+      "path": "app/src/test/java/com/example/Phase1Batch1WarehouseCrudTest.kt",
+      "bytes": 13082,
+      "sha256": "9313066697caaba6dba158a4d36cb266b9ef03549f31167ef0b8641a72c2a692"
+    }
+  ],
+  "modified": [
+    {
+      "path": ".build-outputs/app-debug.apk",
+      "preBytes": 57388190,
+      "postBytes": 60205179,
+      "preSha256": "c9dbced536dcd80e542c1a18c905c260c5539956c8b862b24833c2211ca8f3bf",
+      "postSha256": "ff2c698defc437e63295adf834ace2649e205313860b0b6538e2c34f2a057654"
+    },
+    {
+      "path": "app/src/main/java/com/example/data/local/dao/CommercialDao.kt",
+      "preBytes": 9289,
+      "postBytes": 11196,
+      "preSha256": "7be466ba32093098de7df8a3f7245693b3a8c35e07fc046954b3b4d34ad1da49",
+      "postSha256": "0b0653e38a6c8353da19aae15d3ce32ea879685b2505871e60887a568153ccd7"
+    },
+    {
+      "path": "app/src/main/java/com/example/data/repository/CommercialRepository.kt",
+      "preBytes": 102228,
+      "postBytes": 102702,
+      "preSha256": "d3dbb6a86ffdc3a0821c5a301f4ca8d349cb8ad1987a27772387f1583446218f",
+      "postSha256": "3ef39bfafd3c39dbd7175fe968872cfdc9a19db83af09bd91f956cd8d1caf74c"
+    },
+    {
+      "path": "app/src/main/java/com/example/data/repository/InventoryAndGovernanceRepository.kt",
+      "preBytes": 34592,
+      "postBytes": 42346,
+      "preSha256": "d9658435f99f57303e5f8128e1c2756a419cbb40c88013166bb7b66fb3788135",
+      "postSha256": "81129e0ec80293e48cc51bd07df24fde9cb29074e656edf89ef50b0f30e6ec55"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/screens/InventoryEnrichmentSheets.kt",
+      "preBytes": 28522,
+      "postBytes": 28609,
+      "preSha256": "b6e232e83625405e2a02f62874f09d7e07c9301e8a2a196a8c7315e10980a327",
+      "postSha256": "dd2ddb2376f698dd021da8b1e48c83f4aac25b71f2d852827d5cd05340423a54"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/screens/InventoryScreen.kt",
+      "preBytes": 45222,
+      "postBytes": 49658,
+      "preSha256": "f77760714f25c8ccfd1aacf182ecb15572cc4ae999feb8124163fb6a593af74f",
+      "postSha256": "3667895ede2f3744057e57790afa770998acae49817decb0e2d0c1ec8d55d285"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/viewmodel/InventoryAndGovernanceViewModel.kt",
+      "preBytes": 13059,
+      "postBytes": 16784,
+      "preSha256": "b6f4c9b1abe0253c0be284087f6a7e6ecd696bcfe54b16a9b38bd438b1e7e761",
+      "postSha256": "11a7ff2bd495f88adb9406b3a524e48806c8970ebcef00b0698a9490e725a8fe"
+    }
+  ],
+  "deleted": []
+}

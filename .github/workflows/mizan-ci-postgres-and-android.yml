@@ -1,0 +1,378 @@
+name: MIZAN ERP — Batch 4 PostgreSQL (17 & 16) RLS + Android Room v8 Guard CI
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  backend-postgres-matrix:
+    name: Backend Core + Live PostgreSQL ${{ matrix.pg_version }} RLS & Concurrency
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        pg_version: [ "17", "16" ]
+    services:
+      postgres:
+        image: mirror.gcr.io/library/postgres:${{ matrix.pg_version }}
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: mizan_ci_ephemeral_password
+          POSTGRES_DB: mizan_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: backend-core/package-lock.json
+
+      - name: Install backend-core dependencies
+        run: npm --prefix backend-core ci
+
+      - name: Security dependency audit (0 vulnerabilities)
+        run: npm --prefix backend-core audit
+
+      - name: Typecheck, Build, OpenAPI & Static SQL Audit
+        run: |
+          npm --prefix backend-core run typecheck
+          npm --prefix backend-core run build
+          npm --prefix backend-core run sql:audit
+
+      - name: Run Unit, Contract, Golden-22, JWT & AI Gateway Tests
+        run: npm --prefix backend-core test
+
+      - name: Run Live Multi-Connection PostgreSQL ${{ matrix.pg_version }} RLS & Adversarial Tests
+        env:
+          DATABASE_URL: postgres://postgres:mizan_ci_ephemeral_password@127.0.0.1:5432/mizan_test
+        run: npm --prefix backend-core run test:pg
+
+  android-room-v8-guard:
+    name: Android Build, Robolectric Suite & Room v8 Freeze Check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Verify Room v8 8.json Freeze Checksum
+        run: |
+          EXPECTED="c86a20fe1e0209d3de5582fa7a97c21136b11fbd731f81b393d4e3737f8dba2d"
+          ACTUAL=$(sha256sum app/schemas/com.example.data.local.MizanDatabase/8.json | awk '{print $1}')
+          echo "8.json SHA-256: $ACTUAL"
+          test "$ACTUAL" = "$EXPECTED"
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "21"
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Cache Robolectric runtime artifacts (~/.m2/repository/org/robolectric)
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: ${{ runner.os }}-robolectric-m2-${{ hashFiles('gradle/libs.versions.toml', 'app/build.gradle.kts') }}
+          restore-keys: |
+            ${{ runner.os }}-robolectric-m2-
+
+      - name: Assemble Debug APK
+        run: ./gradlew :app:assembleDebug --console=plain
+
+      - name: Upload Debug APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: mizan-debug-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Run All Android Unit & Robolectric Tests (Bounded HTTP-429-Only Retry)
+        shell: bash
+        run: |
+          set -euo pipefail
+          MAX_ATTEMPTS=3
+          BACKOFF_SECONDS=(20 45)
+          LOG_DIR="app/build/ci-android-test-logs"
+          mkdir -p "$LOG_DIR"
+
+          for attempt in $(seq 1 "$MAX_ATTEMPTS"); do
+            LOG_FILE="${LOG_DIR}/attempt-${attempt}.log"
+            echo "=== [android-room-v8-guard] :app:testDebugUnitTest Attempt ${attempt}/${MAX_ATTEMPTS} ==="
+
+            set +e
+            ./gradlew :app:testDebugUnitTest --rerun-tasks --console=plain 2>&1 | tee "$LOG_FILE"
+            EXIT_CODE=${PIPESTATUS[0]}
+            set -e
+
+            echo "=== [android-room-v8-guard] Attempt ${attempt} exited with code ${EXIT_CODE} ==="
+
+            if [ "$EXIT_CODE" -eq 0 ]; then
+              exit 0
+            fi
+
+            # Never retry actual unit/Robolectric test failures.
+            if grep -Eqi "There were failing tests" "$LOG_FILE"; then
+              echo "FAIL-FAST: Real unit/Robolectric test failure detected; aborting without retry."
+              exit "$EXIT_CODE"
+            fi
+
+            # Retry ONLY on transient upstream Maven/repository HTTP 429 rate-limiting.
+            if grep -Eqi "Received status code 429|HTTP 429|Too Many Requests" "$LOG_FILE"; then
+              if [ "$attempt" -lt "$MAX_ATTEMPTS" ]; then
+                SLEEP_SEC="${BACKOFF_SECONDS[$((attempt - 1))]}"
+                echo "TRANSIENT HTTP 429 DETECTED during dependency download on attempt ${attempt}/${MAX_ATTEMPTS}. Backing off ${SLEEP_SEC}s before retry..."
+                sleep "$SLEEP_SEC"
+                continue
+              fi
+              echo "EXHAUSTED: HTTP 429 persisted across all ${MAX_ATTEMPTS} attempts."
+              exit "$EXIT_CODE"
+            fi
+
+            echo "FAIL-FAST: Non-429 failure detected; aborting without retry."
+            exit "$EXIT_CODE"
+          done
+
+      - name: Upload Android Test Reports & Diagnostic Logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-debug-unit-test-reports
+          path: |
+            app/build/test-results/testDebugUnitTest
+            app/build/reports/tests/testDebugUnitTest
+            app/build/ci-android-test-logs
+          if-no-files-found: warn
+          retention-days: 14
+
+  firestore-rules-test:
+    name: Firestore CON-10 Lockdown Security Rules Emulator Suite
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "25"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install Firestore rules test runner dependencies
+        run: npm --prefix tools/firestore-rules install --no-audit
+
+      - name: Run Firestore Security Rules Tests on Local Emulator
+        run: npx --yes firebase-tools emulators:exec --only firestore --project demo-no-project "npm --prefix tools/firestore-rules test"
+
+  web-app-pwa:
+    name: Web ERP PWA (Online-Only) Typecheck, Invariant Tests & Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: web-app/package-lock.json
+
+      - name: Install web-app dependencies
+        run: npm --prefix web-app ci
+
+      - name: Typecheck, Invariant Tests & Production PWA Build
+        run: |
+          npm --prefix web-app run typecheck
+          npm --prefix web-app test
+          npm --prefix web-app run build
+
+  web-o2c-browser-e2e:
+    name: Real Browser O2C E2E (Chromium -> Vite -> node:http -> PostgreSQL 16 + Auth Emulator)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: mirror.gcr.io/library/postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: mizan_ci_ephemeral_password
+          POSTGRES_DB: mizan_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "25"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install and build backend-core
+        run: |
+          npm --prefix backend-core ci
+          npm --prefix backend-core run build
+
+      - name: Install and build web-app for CI Auth Emulator E2E
+        env:
+          VITE_FIREBASE_API_KEY: demo-mizan-api-key
+          VITE_FIREBASE_AUTH_DOMAIN: demo-mizan-erp.firebaseapp.com
+          VITE_FIREBASE_PROJECT_ID: demo-mizan-erp
+          VITE_FIREBASE_APP_ID: "1:100000000000:web:0000000000000000000001"
+          VITE_FIREBASE_AUTH_EMULATOR_URL: http://127.0.0.1:9099
+        run: |
+          npm --prefix web-app ci
+          npm --prefix web-app run build
+
+      - name: Install Playwright and headless Chromium
+        run: |
+          npm --prefix e2e install --no-audit
+          npx --prefix e2e playwright install chromium --with-deps
+
+      - name: Run Real Browser O2C E2E Cycle (Vite + node:http + PG16 + Auth Emulator)
+        env:
+          DATABASE_URL: postgres://postgres:mizan_ci_ephemeral_password@127.0.0.1:5432/mizan_test
+          VITE_FIREBASE_API_KEY: demo-mizan-api-key
+          VITE_FIREBASE_PROJECT_ID: demo-mizan-erp
+          FIREBASE_AUTH_EMULATOR_HOST: 127.0.0.1:9099
+        run: |
+          npx --yes firebase-tools emulators:exec --only auth --project demo-mizan-erp "node e2e/o2c-browser-e2e.mjs"
+
+  web-p2p-browser-e2e:
+    name: Real Browser P2P & Inventory E2E (Chromium -> Vite -> node:http -> PostgreSQL 16 + Auth Emulator)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: mirror.gcr.io/library/postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: mizan_ci_ephemeral_password
+          POSTGRES_DB: mizan_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "25"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install and build backend-core
+        run: |
+          npm --prefix backend-core ci
+          npm --prefix backend-core run build
+
+      - name: Install and build web-app for CI Auth Emulator P2P E2E
+        env:
+          VITE_FIREBASE_API_KEY: demo-mizan-api-key
+          VITE_FIREBASE_AUTH_DOMAIN: demo-mizan-erp.firebaseapp.com
+          VITE_FIREBASE_PROJECT_ID: demo-mizan-erp
+          VITE_FIREBASE_APP_ID: "1:100000000000:web:0000000000000000000001"
+          VITE_FIREBASE_AUTH_EMULATOR_URL: http://127.0.0.1:9099
+        run: |
+          npm --prefix web-app ci
+          npm --prefix web-app run build
+
+      - name: Install Playwright and headless Chromium
+        run: |
+          npm --prefix e2e install --no-audit
+          npx --prefix e2e playwright install chromium --with-deps
+
+      - name: Run Real Browser P2P & Inventory E2E Cycle (Vite + node:http + PG16 + Auth Emulator)
+        env:
+          DATABASE_URL: postgres://postgres:mizan_ci_ephemeral_password@127.0.0.1:5432/mizan_test
+          VITE_FIREBASE_API_KEY: demo-mizan-api-key
+          VITE_FIREBASE_PROJECT_ID: demo-mizan-erp
+          FIREBASE_AUTH_EMULATOR_HOST: 127.0.0.1:9099
+        run: |
+          npx --yes firebase-tools emulators:exec --only auth --project demo-mizan-erp "node e2e/p2p-browser-e2e.mjs"
+
+  web-batch3-browser-e2e:
+    name: Real Browser Batch 3 Final V1.0 E2E (Chromium -> Vite -> node:http -> PostgreSQL 16 + Auth Emulator)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: mirror.gcr.io/library/postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: mizan_ci_ephemeral_password
+          POSTGRES_DB: mizan_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "25"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install and build backend-core
+        run: |
+          npm --prefix backend-core ci
+          npm --prefix backend-core run build
+
+      - name: Install and build web-app for CI Auth Emulator Batch 3 E2E
+        env:
+          VITE_FIREBASE_API_KEY: demo-mizan-api-key
+          VITE_FIREBASE_AUTH_DOMAIN: demo-mizan-erp.firebaseapp.com
+          VITE_FIREBASE_PROJECT_ID: demo-mizan-erp
+          VITE_FIREBASE_APP_ID: "1:100000000000:web:0000000000000000000001"
+          VITE_FIREBASE_AUTH_EMULATOR_URL: http://127.0.0.1:9099
+        run: |
+          npm --prefix web-app ci
+          npm --prefix web-app run build
+
+      - name: Install Playwright and headless Chromium
+        run: |
+          npm --prefix e2e install --no-audit
+          npx --prefix e2e playwright install chromium --with-deps
+
+      - name: Run Real Browser Batch 3 Final V1.0 E2E Cycle (Vite + node:http + PG16 + Auth Emulator)
+        env:
+          DATABASE_URL: postgres://postgres:mizan_ci_ephemeral_password@127.0.0.1:5432/mizan_test
+          VITE_FIREBASE_API_KEY: demo-mizan-api-key
+          VITE_FIREBASE_PROJECT_ID: demo-mizan-erp
+          FIREBASE_AUTH_EMULATOR_HOST: 127.0.0.1:9099
+        run: |
+          npx --yes firebase-tools emulators:exec --only auth --project demo-mizan-erp "node e2e/batch3-browser-e2e.mjs"
+
+

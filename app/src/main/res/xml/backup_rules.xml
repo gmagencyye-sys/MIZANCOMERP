@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<full-backup-content>
+    <!-- Preserve encrypted local preferences, deviceAccountId, and offline SQLite database across reinstalls -->
+    <include domain="database" path="mizan_erp_v3.db" />
+    <include domain="file" path="datastore/mizan_settings.preferences_pb" />
+    <exclude domain="cache" path="." />
+</full-backup-content>

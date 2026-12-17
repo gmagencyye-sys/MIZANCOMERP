@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Mizan — ميزان</string>
+    <string name="cd_app_logo">Mizan Accounting Logo</string>
+    <string name="cd_toggle_language">Switch language between Arabic and English</string>
+    <string name="cd_toggle_theme">Switch between light and dark theme</string>
+    <string name="cd_switch_company">Switch active company</string>
+    <string name="cd_add_entry">Add new journal entry</string>
+    <string name="cd_export_report">Export report as PDF or CSV</string>
+</resources>

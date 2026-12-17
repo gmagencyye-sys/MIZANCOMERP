@@ -1,0 +1,254 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net (also blocks any unlisted financial/inventory paths)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ADR-023: Authenticated non-anonymous Firebase user only
+    function isSignedIn() {
+      return request.auth != null
+        && request.auth.uid != null
+        && request.auth.uid.size() > 0
+        && (!('firebase' in request.auth.token)
+            || !('sign_in_provider' in request.auth.token.firebase)
+            || request.auth.token.firebase.sign_in_provider != 'anonymous');
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-\\.:]+$');
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    function workspaceDoc(workspaceId) {
+      return /databases/$(database)/documents/workspaces/$(workspaceId);
+    }
+
+    function memberDoc(workspaceId, uid) {
+      return /databases/$(database)/documents/workspaces/$(workspaceId)/members/$(uid);
+    }
+
+    function isWorkspaceOwner(workspaceId) {
+      return isSignedIn()
+        && exists(workspaceDoc(workspaceId))
+        && get(workspaceDoc(workspaceId)).data.ownerUid == request.auth.uid;
+    }
+
+    function isListedInWorkspace(workspaceId) {
+      return isSignedIn()
+        && exists(workspaceDoc(workspaceId))
+        && (
+          get(workspaceDoc(workspaceId)).data.ownerUid == request.auth.uid
+          || request.auth.uid in get(workspaceDoc(workspaceId)).data.memberUids
+        );
+    }
+
+    // Active historical member gate: immediately blocks suspended employees (active == false)
+    // and rejects anyone who is not an active historical member of the workspace.
+    function isActiveWorkspaceMember(workspaceId) {
+      return isSignedIn() && (
+        isWorkspaceOwner(workspaceId)
+        || (
+          isListedInWorkspace(workspaceId)
+          && exists(memberDoc(workspaceId, request.auth.uid))
+          && get(memberDoc(workspaceId, request.auth.uid)).data.active == true
+        )
+      );
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasOnly(['uid', 'displayName', 'email', 'activeWorkspaceId', 'createdAt', 'updatedAt'])
+        && data.uid == userId
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120
+        && data.email is string && data.email.size() <= 200
+        && data.activeWorkspaceId is string && data.activeWorkspaceId.size() <= 120
+        && isValidTimestamp(data.createdAt)
+        && isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidQuotaUsage(data, periodKey) {
+      return data.keys().hasOnly([
+          'periodKey', 'opsUsed', 'pdfUsed', 'aiScansUsed', 'aiAdvisorUsed',
+          'bonusOpsFromAds', 'bonusPdfFromAds', 'bonusCatalogFromAds',
+          'bonusRentalContractsFromAds', 'updatedAt'
+        ])
+        && data.periodKey == periodKey
+        && periodKey.matches('^[0-9]{4}-[0-9]{2}$')
+        && data.opsUsed is int && data.opsUsed >= 0 && data.opsUsed <= 1000000
+        && data.pdfUsed is int && data.pdfUsed >= 0 && data.pdfUsed <= 1000000
+        && data.aiScansUsed is int && data.aiScansUsed >= 0 && data.aiScansUsed <= 100000
+        && (!('aiAdvisorUsed' in data) || (data.aiAdvisorUsed is int && data.aiAdvisorUsed >= 0 && data.aiAdvisorUsed <= 100000))
+        && (!('bonusOpsFromAds' in data) || (data.bonusOpsFromAds is int && data.bonusOpsFromAds >= 0 && data.bonusOpsFromAds <= 250))
+        && (!('bonusPdfFromAds' in data) || (data.bonusPdfFromAds is int && data.bonusPdfFromAds >= 0 && data.bonusPdfFromAds <= 50))
+        && (!('bonusCatalogFromAds' in data) || (data.bonusCatalogFromAds is int && data.bonusCatalogFromAds >= 0 && data.bonusCatalogFromAds <= 100))
+        && (!('bonusRentalContractsFromAds' in data) || (data.bonusRentalContractsFromAds is int && data.bonusRentalContractsFromAds >= 0 && data.bonusRentalContractsFromAds <= 20))
+        && isValidTimestamp(data.updatedAt);
+    }
+
+    function bonusVal(data, field) {
+      return (field in data) ? data[field] : 0;
+    }
+
+    // Approved non-financial collection: authenticated user profile preferences
+    match /users/{userId} {
+      allow get, list: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidId(userId) && isValidUserProfile(request.resource.data, userId);
+      allow update: if isOwner(userId)
+        && isValidId(userId)
+        && isValidUserProfile(request.resource.data, userId)
+        && request.resource.data.createdAt == resource.data.createdAt;
+      allow delete: if false;
+    }
+
+    // =========================================================================
+    // ADR-023 / CON-10 LOCKDOWN:
+    // PostgreSQL (behind Unified Node.js REST Backend) is the SOLE cloud truth
+    // for workspaces, memberships, roles, invitations, branches, ledger entries,
+    // invoices, vouchers, inventory, rentals, and financial audit logs.
+    // All direct client writes to these paths are STRICTLY FORBIDDEN (even for owners).
+    // Historical read-only access is preserved for active historical members without data loss.
+    // =========================================================================
+    match /workspaces/{workspaceId} {
+      allow list: if isSignedIn() && resource.data.ownerUid == request.auth.uid;
+      allow get: if isSignedIn() && isValidId(workspaceId) && (
+        resource.data.ownerUid == request.auth.uid
+        || (
+          request.auth.uid in resource.data.memberUids
+          && exists(memberDoc(workspaceId, request.auth.uid))
+          && get(memberDoc(workspaceId, request.auth.uid)).data.active == true
+        )
+      );
+      allow create, update, delete: if false;
+
+      match /members/{memberUid} {
+        allow get: if isActiveWorkspaceMember(workspaceId)
+          || (isSignedIn() && memberUid == request.auth.uid && isListedInWorkspace(workspaceId));
+        allow list: if isActiveWorkspaceMember(workspaceId);
+        allow create, update, delete: if false;
+      }
+
+      match /branches/{branchId} {
+        allow read: if isActiveWorkspaceMember(workspaceId);
+        allow create, update, delete: if false;
+      }
+
+      match /journalEntries/{entryId} {
+        allow read: if isActiveWorkspaceMember(workspaceId);
+        allow create, update, delete: if false;
+      }
+
+      match /auditLogs/{logId} {
+        allow read: if isActiveWorkspaceMember(workspaceId);
+        allow create, update, delete: if false;
+      }
+
+      match /vouchers/{voucherId} {
+        allow read: if isActiveWorkspaceMember(workspaceId);
+        allow create, update, delete: if false;
+      }
+
+      match /invoices/{invoiceId} {
+        allow read: if isActiveWorkspaceMember(workspaceId);
+        allow create, update, delete: if false;
+      }
+
+      match /inventory/{itemId} {
+        allow read: if isActiveWorkspaceMember(workspaceId);
+        allow create, update, delete: if false;
+      }
+
+      match /stockMovements/{movementId} {
+        allow read: if isActiveWorkspaceMember(workspaceId);
+        allow create, update, delete: if false;
+      }
+
+      // Commercial Subscription Entitlement: clients can ONLY read; activation is strictly server/admin-managed.
+      match /subscription/{docId} {
+        allow read: if isActiveWorkspaceMember(workspaceId);
+        allow write: if false;
+      }
+
+      // Approved non-financial collection (CON-12): Monthly Freemium Quota Counter
+      // Monotonic non-negative counters with capped ad bonuses, never deletable.
+      match /quotaUsage/{periodKey} {
+        allow read: if isActiveWorkspaceMember(workspaceId);
+        allow create: if isActiveWorkspaceMember(workspaceId)
+          && isValidQuotaUsage(request.resource.data, periodKey)
+          && bonusVal(request.resource.data, 'bonusOpsFromAds') <= 10
+          && bonusVal(request.resource.data, 'bonusPdfFromAds') <= 4
+          && bonusVal(request.resource.data, 'bonusCatalogFromAds') <= 10
+          && bonusVal(request.resource.data, 'bonusRentalContractsFromAds') <= 2;
+        allow update: if isActiveWorkspaceMember(workspaceId)
+          && isValidQuotaUsage(request.resource.data, periodKey)
+          && request.resource.data.opsUsed >= resource.data.opsUsed
+          && request.resource.data.pdfUsed >= resource.data.pdfUsed
+          && request.resource.data.aiScansUsed >= resource.data.aiScansUsed
+          && bonusVal(request.resource.data, 'aiAdvisorUsed') >= bonusVal(resource.data, 'aiAdvisorUsed')
+          && bonusVal(request.resource.data, 'bonusOpsFromAds') >= bonusVal(resource.data, 'bonusOpsFromAds')
+          && bonusVal(request.resource.data, 'bonusOpsFromAds') <= bonusVal(resource.data, 'bonusOpsFromAds') + 10
+          && bonusVal(request.resource.data, 'bonusPdfFromAds') >= bonusVal(resource.data, 'bonusPdfFromAds')
+          && bonusVal(request.resource.data, 'bonusPdfFromAds') <= bonusVal(resource.data, 'bonusPdfFromAds') + 4
+          && bonusVal(request.resource.data, 'bonusCatalogFromAds') >= bonusVal(resource.data, 'bonusCatalogFromAds')
+          && bonusVal(request.resource.data, 'bonusCatalogFromAds') <= bonusVal(resource.data, 'bonusCatalogFromAds') + 10
+          && bonusVal(request.resource.data, 'bonusRentalContractsFromAds') >= bonusVal(resource.data, 'bonusRentalContractsFromAds')
+          && bonusVal(request.resource.data, 'bonusRentalContractsFromAds') <= bonusVal(resource.data, 'bonusRentalContractsFromAds') + 2;
+        allow delete: if false;
+      }
+
+      // Rental & Lease-to-Own historical records: read-only under CON-10 lockdown
+      match /rentalAssets/{assetId} {
+        allow read: if isActiveWorkspaceMember(workspaceId);
+        allow create, update, delete: if false;
+      }
+
+      match /rentalContracts/{contractId} {
+        allow read: if isActiveWorkspaceMember(workspaceId);
+        allow create, update, delete: if false;
+      }
+
+      match /rentalInstallments/{installmentId} {
+        allow read: if isActiveWorkspaceMember(workspaceId);
+        allow create, update, delete: if false;
+      }
+
+      match /rentalMaintenanceLogs/{logId} {
+        allow read: if isActiveWorkspaceMember(workspaceId);
+        allow create, update, delete: if false;
+      }
+    }
+
+    // Invitations are managed exclusively by PostgreSQL / Backend REST (CON-10);
+    // historical read-only for the original owner only.
+    match /invites/{inviteCode} {
+      allow get, list: if isSignedIn() && resource.data.ownerUid == request.auth.uid;
+      allow create, update, delete: if false;
+    }
+
+    // Approved non-financial collection: Beta Feedback & Suggestions
+    // Write-only for authenticated non-anonymous users; zero cross-user reads or tampering.
+    match /beta_feedback/{feedbackId} {
+      allow create: if isSignedIn()
+        && isValidId(feedbackId)
+        && request.resource.data.keys().hasOnly(['uid', 'category', 'message', 'appVersion', 'uiMode', 'screenName', 'createdAt'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.category in ['bug', 'feature', 'accounting', 'subscription']
+        && request.resource.data.message is string
+        && request.resource.data.message.size() >= 4
+        && request.resource.data.message.size() <= 2000
+        && request.resource.data.appVersion is string && request.resource.data.appVersion.size() <= 40
+        && (!('uiMode' in request.resource.data) || (request.resource.data.uiMode is string && request.resource.data.uiMode.size() <= 40))
+        && (!('screenName' in request.resource.data) || (request.resource.data.screenName is string && request.resource.data.screenName.size() <= 80))
+        && isValidTimestamp(request.resource.data.createdAt);
+      allow read, update, delete: if false;
+    }
+  }
+}

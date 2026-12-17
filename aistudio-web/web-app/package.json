@@ -1,0 +1,37 @@
+{
+  "name": "@mizan/web-app",
+  "version": "2.0.0-phase2h",
+  "private": true,
+  "type": "module",
+  "description": "MIZAN ERP Online-Only Web ERP & Installable PWA (ADR-023): React 19 + TypeScript + Vite + Tailwind CSS v4",
+  "scripts": {
+    "dev": "vite --port 3000 --host 0.0.0.0",
+    "typecheck": "tsc --noEmit",
+    "build": "node scripts/generate-pwa-icons.mjs && vite build",
+    "preview": "vite preview --port 3000 --host 0.0.0.0",
+    "test": "node --import tsx --test \"test/**/*.test.ts\"",
+    "icons:generate": "node scripts/generate-pwa-icons.mjs"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "dependencies": {
+    "@firebase/app": "^0.16.2",
+    "@firebase/auth": "^1.13.6",
+    "lucide-react": "^0.511.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.1.4",
+    "@types/node": "^22.13.10",
+    "@types/react": "^19.1.2",
+    "@types/react-dom": "^19.1.2",
+    "@vitejs/plugin-react": "^4.4.1",
+    "tailwindcss": "^4.1.4",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.2",
+    "vite": "^6.3.3",
+    "vite-plugin-pwa": "^1.0.0"
+  }
+}

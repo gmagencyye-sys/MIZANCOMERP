@@ -1,0 +1,13 @@
+{
+  "name": "mizan-web-o2c-e2e",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Real Browser -> Vite -> node:http -> REST -> PostgreSQL -> UI E2E runner for MIZAN ERP V1.0 O2C",
+  "scripts": {
+    "test:o2c-browser": "node ./o2c-browser-e2e.mjs"
+  },
+  "dependencies": {
+    "playwright": "^1.52.0"
+  }
+}

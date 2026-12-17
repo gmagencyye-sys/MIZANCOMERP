@@ -1,0 +1,545 @@
+{
+  "schemaVersion": "1.0.0",
+  "source": "MIZAN MASTER SPECIFICATION v1.0.1 — 05-ACCOUNTING-ENGINE.md §12.2 (Owner Ratified 2026-12-07)",
+  "targetArchitecture": "MIZAN v2.0 (ADR-023 — Dual-Native Android Kotlin/Compose + Web React/TS + Unified Node.js/TypeScript BigInt MoneyEngineTS + PostgreSQL BIGINT/NUMERIC(18,6))",
+  "rules": {
+    "amountRepresentation": "Signed 64-bit integer minor units serialized as decimal strings (never JS Number / float)",
+    "fxRateRepresentation": "Positive NUMERIC(18,6) string, quoteDirection = Base Major / Foreign Major",
+    "roundingMode": "HALF_AWAY_FROM_ZERO",
+    "balanceInvariant": "BigInt sum(debits) === BigInt sum(credits) for both original posting and exact reversal"
+  },
+  "vectors": [
+    {
+      "id": "O2C-INVOICE",
+      "cycle": "O2C",
+      "postingMapId": "PM-M10-SALES-INVOICE",
+      "moduleId": 10,
+      "currencyCode": "ABC",
+      "fxRate": "1.000000",
+      "debits": [
+        { "account": "AR", "amountMinor": "12000" }
+      ],
+      "credits": [
+        { "account": "Revenue", "amountMinor": "10000" },
+        { "account": "Output tax", "amountMinor": "2000" }
+      ],
+      "reversal": {
+        "debits": [
+          { "account": "Revenue", "amountMinor": "10000" },
+          { "account": "Output tax", "amountMinor": "2000" }
+        ],
+        "credits": [
+          { "account": "AR", "amountMinor": "12000" }
+        ]
+      }
+    },
+    {
+      "id": "O2C-COLLECTION",
+      "cycle": "O2C",
+      "postingMapId": "PM-M28-RECEIPTS-PAYMENTS",
+      "moduleId": 28,
+      "currencyCode": "ABC",
+      "fxRate": "1.000000",
+      "debits": [
+        { "account": "Cash", "amountMinor": "12000" }
+      ],
+      "credits": [
+        { "account": "AR", "amountMinor": "12000" }
+      ],
+      "reversal": {
+        "debits": [
+          { "account": "AR", "amountMinor": "12000" }
+        ],
+        "credits": [
+          { "account": "Cash", "amountMinor": "12000" }
+        ]
+      }
+    },
+    {
+      "id": "P2P-INVOICE",
+      "cycle": "P2P",
+      "postingMapId": "PM-M16-SUPPLIER-INVOICE",
+      "moduleId": 16,
+      "currencyCode": "ABC",
+      "fxRate": "1.000000",
+      "debits": [
+        { "account": "Purchases expense", "amountMinor": "8000" },
+        { "account": "Input tax", "amountMinor": "1600" }
+      ],
+      "credits": [
+        { "account": "AP", "amountMinor": "9600" }
+      ],
+      "reversal": {
+        "debits": [
+          { "account": "AP", "amountMinor": "9600" }
+        ],
+        "credits": [
+          { "account": "Purchases expense", "amountMinor": "8000" },
+          { "account": "Input tax", "amountMinor": "1600" }
+        ]
+      }
+    },
+    {
+      "id": "P2P-PAYMENT",
+      "cycle": "P2P",
+      "postingMapId": "PM-M28-RECEIPTS-PAYMENTS",
+      "moduleId": 28,
+      "currencyCode": "ABC",
+      "fxRate": "1.000000",
+      "debits": [
+        { "account": "AP", "amountMinor": "9600" }
+      ],
+      "credits": [
+        { "account": "Cash", "amountMinor": "9600" }
+      ],
+      "reversal": {
+        "debits": [
+          { "account": "Cash", "amountMinor": "9600" }
+        ],
+        "credits": [
+          { "account": "AP", "amountMinor": "9600" }
+        ]
+      }
+    },
+    {
+      "id": "INV-FIFO",
+      "cycle": "Inventory FIFO",
+      "postingMapId": "PM-M18-INVENTORY-VALUATION",
+      "moduleId": 18,
+      "currencyCode": "ABC",
+      "fxRate": "1.000000",
+      "debits": [
+        { "account": "COGS", "amountMinor": "3000" }
+      ],
+      "credits": [
+        { "account": "Inventory", "amountMinor": "3000" }
+      ],
+      "reversal": {
+        "debits": [
+          { "account": "Inventory", "amountMinor": "3000" }
+        ],
+        "credits": [
+          { "account": "COGS", "amountMinor": "3000" }
+        ]
+      }
+    },
+    {
+      "id": "INV-WAVG",
+      "cycle": "Inventory Weighted Avg",
+      "postingMapId": "PM-M23-COSTING-VALUATION",
+      "moduleId": 23,
+      "currencyCode": "ABC",
+      "fxRate": "1.000000",
+      "debits": [
+        { "account": "COGS", "amountMinor": "3200" }
+      ],
+      "credits": [
+        { "account": "Inventory", "amountMinor": "3200" }
+      ],
+      "reversal": {
+        "debits": [
+          { "account": "Inventory", "amountMinor": "3200" }
+        ],
+        "credits": [
+          { "account": "COGS", "amountMinor": "3200" }
+        ]
+      }
+    },
+    {
+      "id": "TREASURY-TRANSFER",
+      "cycle": "Treasury",
+      "postingMapId": "PM-M26-TREASURY-TRANSFER",
+      "moduleId": 26,
+      "currencyCode": "ABC",
+      "fxRate": "1.000000",
+      "debits": [
+        { "account": "Bank B", "amountMinor": "5000" }
+      ],
+      "credits": [
+        { "account": "Bank A", "amountMinor": "5000" }
+      ],
+      "reversal": {
+        "debits": [
+          { "account": "Bank A", "amountMinor": "5000" }
+        ],
+        "credits": [
+          { "account": "Bank B", "amountMinor": "5000" }
+        ]
+      }
+    },
+    {
+      "id": "BANK-FEE",
+      "cycle": "Treasury",
+      "postingMapId": "PM-AE-BANK-FEE",
+      "moduleId": null,
+      "currencyCode": "ABC",
+      "fxRate": "1.000000",
+      "debits": [
+        { "account": "Bank charges", "amountMinor": "250" }
+      ],
+      "credits": [
+        { "account": "Bank", "amountMinor": "250" }
+      ],
+      "reversal": {
+        "debits": [
+          { "account": "Bank", "amountMinor": "250" }
+        ],
+        "credits": [
+          { "account": "Bank charges", "amountMinor": "250" }
+        ]
+      }
+    },
+    {
+      "id": "ASSET-ACQUIRE",
+      "cycle": "Fixed Assets",
+      "postingMapId": "PM-M32-FIXED-ASSETS",
+      "moduleId": 32,
+      "currencyCode": "ABC",
+      "fxRate": "1.000000",
+      "debits": [
+        { "account": "PPE", "amountMinor": "50000" }
+      ],
+      "credits": [
+        { "account": "AP", "amountMinor": "50000" }
+      ],
+      "reversal": {
+        "debits": [
+          { "account": "AP", "amountMinor": "50000" }
+        ],
+        "credits": [
+          { "account": "PPE", "amountMinor": "50000" }
+        ]
+      }
+    },
+    {
+      "id": "ASSET-DEPRECIATE",
+      "cycle": "Fixed Assets",
+      "postingMapId": "PM-M33-DEPRECIATION",
+      "moduleId": 33,
+      "currencyCode": "ABC",
+      "fxRate": "1.000000",
+      "debits": [
+        { "account": "Depreciation expense", "amountMinor": "5000" }
+      ],
+      "credits": [
+        { "account": "Accumulated depreciation", "amountMinor": "5000" }
+      ],
+      "reversal": {
+        "debits": [
+          { "account": "Accumulated depreciation", "amountMinor": "5000" }
+        ],
+        "credits": [
+          { "account": "Depreciation expense", "amountMinor": "5000" }
+        ]
+      }
+    },
+    {
+      "id": "ASSET-GAIN",
+      "cycle": "Fixed Assets",
+      "postingMapId": "PM-M32-FIXED-ASSETS",
+      "moduleId": 32,
+      "currencyCode": "ABC",
+      "fxRate": "1.000000",
+      "debits": [
+        { "account": "Cash", "amountMinor": "12000" },
+        { "account": "Accumulated depreciation", "amountMinor": "8000" }
+      ],
+      "credits": [
+        { "account": "Asset cost", "amountMinor": "18000" },
+        { "account": "Gain", "amountMinor": "2000" }
+      ],
+      "reversal": {
+        "debits": [
+          { "account": "Asset cost", "amountMinor": "18000" },
+          { "account": "Gain", "amountMinor": "2000" }
+        ],
+        "credits": [
+          { "account": "Cash", "amountMinor": "12000" },
+          { "account": "Accumulated depreciation", "amountMinor": "8000" }
+        ]
+      }
+    },
+    {
+      "id": "ASSET-LOSS",
+      "cycle": "Fixed Assets",
+      "postingMapId": "PM-M32-FIXED-ASSETS",
+      "moduleId": 32,
+      "currencyCode": "ABC",
+      "fxRate": "1.000000",
+      "debits": [
+        { "account": "Cash", "amountMinor": "6000" },
+        { "account": "Accumulated depreciation", "amountMinor": "8000" },
+        { "account": "Loss", "amountMinor": "4000" }
+      ],
+      "credits": [
+        { "account": "Asset cost", "amountMinor": "18000" }
+      ],
+      "reversal": {
+        "debits": [
+          { "account": "Asset cost", "amountMinor": "18000" }
+        ],
+        "credits": [
+          { "account": "Cash", "amountMinor": "6000" },
+          { "account": "Accumulated depreciation", "amountMinor": "8000" },
+          { "account": "Loss", "amountMinor": "4000" }
+        ]
+      }
+    },
+    {
+      "id": "EXPENSE",
+      "cycle": "Expenses",
+      "postingMapId": "PM-M34-EXPENSE",
+      "moduleId": 34,
+      "currencyCode": "ABC",
+      "fxRate": "1.000000",
+      "debits": [
+        { "account": "Travel expense", "amountMinor": "1500" }
+      ],
+      "credits": [
+        { "account": "Employee payable", "amountMinor": "1500" }
+      ],
+      "reversal": {
+        "debits": [
+          { "account": "Employee payable", "amountMinor": "1500" }
+        ],
+        "credits": [
+          { "account": "Travel expense", "amountMinor": "1500" }
+        ]
+      }
+    },
+    {
+      "id": "OPENING",
+      "cycle": "Opening Balances",
+      "postingMapId": "PM-AE-OPENING-BALANCE",
+      "moduleId": null,
+      "currencyCode": "ABC",
+      "fxRate": "1.000000",
+      "debits": [
+        { "account": "Cash", "amountMinor": "10000" }
+      ],
+      "credits": [
+        { "account": "Opening equity", "amountMinor": "10000" }
+      ],
+      "reversal": {
+        "debits": [
+          { "account": "Opening equity", "amountMinor": "10000" }
+        ],
+        "credits": [
+          { "account": "Cash", "amountMinor": "10000" }
+        ]
+      }
+    },
+    {
+      "id": "CLOSE",
+      "cycle": "Closing/FX",
+      "postingMapId": "PM-AE-ANNUAL-CLOSE",
+      "moduleId": null,
+      "currencyCode": "ABC",
+      "fxRate": "1.000000",
+      "debits": [
+        { "account": "Revenue", "amountMinor": "12000" }
+      ],
+      "credits": [
+        { "account": "Expenses", "amountMinor": "5000" },
+        { "account": "Retained earnings", "amountMinor": "7000" }
+      ],
+      "reversal": {
+        "debits": [
+          { "account": "Expenses", "amountMinor": "5000" },
+          { "account": "Retained earnings", "amountMinor": "7000" }
+        ],
+        "credits": [
+          { "account": "Revenue", "amountMinor": "12000" }
+        ]
+      }
+    },
+    {
+      "id": "FX-REALIZED",
+      "cycle": "Closing/FX",
+      "postingMapId": "PM-AE-FX-REALIZED",
+      "moduleId": null,
+      "currencyCode": "USD",
+      "fxRate": "1.200000",
+      "debits": [
+        { "account": "Cash", "amountMinor": "12000" }
+      ],
+      "credits": [
+        { "account": "AR carrying value", "amountMinor": "11000" },
+        { "account": "Realized FX gain", "amountMinor": "1000" }
+      ],
+      "reversal": {
+        "debits": [
+          { "account": "AR carrying value", "amountMinor": "11000" },
+          { "account": "Realized FX gain", "amountMinor": "1000" }
+        ],
+        "credits": [
+          { "account": "Cash", "amountMinor": "12000" }
+        ]
+      },
+      "fx": {
+        "foreignCurrencyCode": "EUR",
+        "foreignMinorUnitScale": 2,
+        "baseCurrencyCode": "USD",
+        "baseMinorUnitScale": 2,
+        "exchangeRateType": "NUMERIC(18,6)",
+        "quoteDirection": "Base Major / Foreign Major",
+        "foreignAmountMinor": "10000",
+        "settlementRate": "1.200000",
+        "settlementBaseAmountMinor": "12000",
+        "historicalRate": "1.100000",
+        "historicalCarryingBaseAmountMinor": "11000",
+        "realizedGainBaseAmountMinor": "1000",
+        "roundingMode": "HALF_AWAY_FROM_ZERO"
+      }
+    },
+    {
+      "id": "FX-UNREALIZED",
+      "cycle": "Closing/FX",
+      "postingMapId": "PM-AE-FX-UNREALIZED",
+      "moduleId": null,
+      "currencyCode": "USD",
+      "fxRate": "1.250000",
+      "debits": [
+        { "account": "Receivable revaluation", "amountMinor": "500" }
+      ],
+      "credits": [
+        { "account": "Unrealized FX gain", "amountMinor": "500" }
+      ],
+      "reversal": {
+        "debits": [
+          { "account": "Unrealized FX gain", "amountMinor": "500" }
+        ],
+        "credits": [
+          { "account": "Receivable revaluation", "amountMinor": "500" }
+        ]
+      },
+      "fx": {
+        "foreignCurrencyCode": "EUR",
+        "foreignMinorUnitScale": 2,
+        "baseCurrencyCode": "USD",
+        "baseMinorUnitScale": 2,
+        "exchangeRateType": "NUMERIC(18,6)",
+        "quoteDirection": "Base Major / Foreign Major",
+        "foreignAmountMinor": "10000",
+        "previousRate": "1.200000",
+        "previousBaseAmountMinor": "12000",
+        "currentRate": "1.250000",
+        "currentBaseAmountMinor": "12500",
+        "revaluationDeltaBaseMinor": "500",
+        "roundingMode": "HALF_AWAY_FROM_ZERO"
+      }
+    },
+    {
+      "id": "ROUNDING",
+      "cycle": "Closing/FX",
+      "postingMapId": "PM-AE-ROUNDING-RESIDUAL",
+      "moduleId": null,
+      "currencyCode": "ABC",
+      "fxRate": "1.000000",
+      "debits": [
+        { "account": "Expense", "amountMinor": "1001" }
+      ],
+      "credits": [
+        { "account": "AP", "amountMinor": "1000" },
+        { "account": "Rounding gain", "amountMinor": "1" }
+      ],
+      "reversal": {
+        "debits": [
+          { "account": "AP", "amountMinor": "1000" },
+          { "account": "Rounding gain", "amountMinor": "1" }
+        ],
+        "credits": [
+          { "account": "Expense", "amountMinor": "1001" }
+        ]
+      }
+    },
+    {
+      "id": "O2C-RETURN",
+      "cycle": "O2C",
+      "postingMapId": "PM-M12-SALES-RETURN",
+      "moduleId": 12,
+      "currencyCode": "ABC",
+      "fxRate": "1.000000",
+      "debits": [
+        { "account": "Sales returns", "amountMinor": "2000" }
+      ],
+      "credits": [
+        { "account": "Accounts receivable", "amountMinor": "2000" }
+      ],
+      "reversal": {
+        "debits": [
+          { "account": "Accounts receivable", "amountMinor": "2000" }
+        ],
+        "credits": [
+          { "account": "Sales returns", "amountMinor": "2000" }
+        ]
+      }
+    },
+    {
+      "id": "P2P-RETURN",
+      "cycle": "P2P",
+      "postingMapId": "PM-M17-PURCHASE-RETURN",
+      "moduleId": 17,
+      "currencyCode": "ABC",
+      "fxRate": "1.000000",
+      "debits": [
+        { "account": "Accounts payable", "amountMinor": "1500" }
+      ],
+      "credits": [
+        { "account": "Inventory", "amountMinor": "1500" }
+      ],
+      "reversal": {
+        "debits": [
+          { "account": "Inventory", "amountMinor": "1500" }
+        ],
+        "credits": [
+          { "account": "Accounts payable", "amountMinor": "1500" }
+        ]
+      }
+    },
+    {
+      "id": "INV-ADJUST",
+      "cycle": "Inventory FIFO",
+      "postingMapId": "PM-M21-STOCK-ADJUSTMENT",
+      "moduleId": 21,
+      "currencyCode": "ABC",
+      "fxRate": "1.000000",
+      "debits": [
+        { "account": "Inventory", "amountMinor": "1000" }
+      ],
+      "credits": [
+        { "account": "Inventory variance gain", "amountMinor": "1000" }
+      ],
+      "reversal": {
+        "debits": [
+          { "account": "Inventory variance gain", "amountMinor": "1000" }
+        ],
+        "credits": [
+          { "account": "Inventory", "amountMinor": "1000" }
+        ]
+      }
+    },
+    {
+      "id": "CASH-VARIANCE",
+      "cycle": "Treasury",
+      "postingMapId": "PM-M25-CASH-VARIANCE",
+      "moduleId": 25,
+      "currencyCode": "ABC",
+      "fxRate": "1.000000",
+      "debits": [
+        { "account": "Cash over-short expense", "amountMinor": "250" }
+      ],
+      "credits": [
+        { "account": "Cash", "amountMinor": "250" }
+      ],
+      "reversal": {
+        "debits": [
+          { "account": "Cash", "amountMinor": "250" }
+        ],
+        "credits": [
+          { "account": "Cash over-short expense", "amountMinor": "250" }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,1591 @@
+{
+  "schema": "mizan.baseline.sha256.v1",
+  "phase": "Phase 0 — Baseline Protection & Documentation",
+  "generatedAtUtc": "2026-12-11T22:18:20.144Z",
+  "workspaceRoot": "/app/applet",
+  "summary": {
+    "totalHashedFiles": 206,
+    "totalBytes": 5325077,
+    "unreadableFilesCount": 0,
+    "excludedDirectoriesCount": 4,
+    "countsByScope": {
+      ".aistudio": 18,
+      "(root)": 13,
+      "app": 165,
+      "docs": 1,
+      "gradle": 3,
+      "public": 6
+    },
+    "appFilesCount": 165,
+    "appMaxMtimeUtc": "2026-12-11T20:29:34.932Z",
+    "rootMaxMtimeUtc": "2026-12-11T22:13:30.224Z",
+    "appTreeSha256": "7bae8301f2f98ce3ea9e2bda70477849fb2c3a45b4ee44061b31fec39e377fad",
+    "fullBaselineTreeSha256": "5d6d9033fef37c701295ca6121bca03a3bd5301059688e17869e9913ef8ebe7e"
+  },
+  "projectStateSnapshot": {
+    "applicationId": "com.aistudio.mizanerp.qvrkzm",
+    "versionName": "3.3.0",
+    "compileSdk": 36,
+    "minSdk": 26,
+    "targetSdk": 36,
+    "roomVersion": 8,
+    "roomIdentityHash": "a1d6dc6388c58bf16c170de1c4e3c6c3",
+    "roomTableCount": 63,
+    "roomTables": [
+      "companies",
+      "currencies",
+      "exchange_rates",
+      "fiscal_periods",
+      "ledger_accounts",
+      "entry_counters",
+      "journal_entries",
+      "postings",
+      "audit_logs",
+      "journal_drafts",
+      "journal_draft_lines",
+      "posting_maps",
+      "period_close_logs",
+      "fx_revaluation_runs",
+      "tax_rates",
+      "parties",
+      "warehouses",
+      "inventory_items",
+      "warehouse_stock",
+      "fifo_layers",
+      "stock_movements",
+      "invoices",
+      "invoice_lines",
+      "treasury_accounts",
+      "vouchers",
+      "bank_reconciliations",
+      "fixed_assets",
+      "depreciation_runs",
+      "cash_sessions",
+      "trade_orders",
+      "trade_order_lines",
+      "credit_debit_notes",
+      "units_of_measure",
+      "employees",
+      "payroll_runs",
+      "payroll_lines",
+      "expense_claims",
+      "local_users",
+      "approval_requests",
+      "backup_records",
+      "local_accounts",
+      "branches",
+      "recurring_invoice_templates",
+      "installment_plans",
+      "installment_items",
+      "workspace_invites",
+      "rental_assets",
+      "rental_contracts",
+      "rental_installments",
+      "rental_maintenance_logs",
+      "quota_usage_counters",
+      "local_license_state",
+      "pending_feedback_queue",
+      "document_counters",
+      "payment_allocations",
+      "voucher_lines",
+      "item_barcodes",
+      "item_price_tiers",
+      "stock_count_sessions",
+      "stock_count_lines",
+      "printer_profiles",
+      "document_attachments",
+      "sync_outbox"
+    ],
+    "sqliteTriggerCount": 13,
+    "sqliteTriggers": [
+      "trg_journal_entries_no_update",
+      "trg_journal_entries_no_delete",
+      "trg_postings_no_update",
+      "trg_postings_no_delete",
+      "trg_postings_non_zero",
+      "trg_audit_logs_no_update",
+      "trg_audit_logs_no_delete",
+      "trg_currencies_lock_scale_after_posting",
+      "trg_currencies_lock_is_base_after_any_posting",
+      "trg_companies_lock_base_currency_after_posting",
+      "trg_ledger_accounts_lock_after_posting",
+      "trg_fiscal_periods_no_shrink_with_entries",
+      "trg_fiscal_periods_no_unlock_locked"
+    ],
+    "exportedSchemasPresent": [
+      "6.json",
+      "7.json",
+      "8.json"
+    ],
+    "exportedSchemasMissing": [
+      "1.json",
+      "2.json",
+      "3.json",
+      "4.json",
+      "5.json"
+    ]
+  },
+  "exclusions": [
+    {
+      "path": ".build-outputs",
+      "reason": "generated_gradle_kotlin_build_cache"
+    },
+    {
+      "path": ".gradle",
+      "reason": "generated_gradle_kotlin_build_cache"
+    },
+    {
+      "path": ".kotlin",
+      "reason": "generated_gradle_kotlin_build_cache"
+    },
+    {
+      "path": "app/build",
+      "reason": "generated_gradle_kotlin_build_cache"
+    }
+  ],
+  "unreadableFiles": [],
+  "files": [
+    {
+      "path": ".aistudio/artifacts/brain/3400efe1-1b4d-4842-9299-75eca4c9003c/implementation_plan.md",
+      "scope": ".aistudio",
+      "sizeBytes": 33298,
+      "mtimeIso": "2026-12-11T16:55:25.767Z",
+      "sha256": "e2fc354f373e69b3be13bd7e3d83f7b597d1688f895390a7bcd3bd0e0bdb8810"
+    },
+    {
+      "path": ".aistudio/artifacts/brain/3400efe1-1b4d-4842-9299-75eca4c9003c/implementation_plan.md.metadata.json",
+      "scope": ".aistudio",
+      "sizeBytes": 1218,
+      "mtimeIso": "2026-12-11T16:55:25.773Z",
+      "sha256": "e0da4945edaa8e22147f06c7356ebea601266aba32dfa296a6a5b53710effe67"
+    },
+    {
+      "path": ".aistudio/artifacts/brain/412de792-02e7-4524-a131-e5ec34a4d95c/.system_generated/logs/media/step_794_media_0.md",
+      "scope": ".aistudio",
+      "sizeBytes": 92874,
+      "mtimeIso": "2026-12-11T16:55:25.750Z",
+      "sha256": "c2925bbe4aaf26cab91d8e3c273dd2bc2b3d90243591c68d926dff77a9e90d19"
+    },
+    {
+      "path": ".aistudio/artifacts/brain/412de792-02e7-4524-a131-e5ec34a4d95c/.system_generated/logs/media/step_913_media_0.md",
+      "scope": ".aistudio",
+      "sizeBytes": 24455,
+      "mtimeIso": "2026-12-11T20:05:58.762Z",
+      "sha256": "db98a23cfffcd6580fb096be4766b54e5967df15a90e3b9a13e73b1b84124f6c"
+    },
+    {
+      "path": ".aistudio/artifacts/brain/412de792-02e7-4524-a131-e5ec34a4d95c/.system_generated/logs/media/step_913_media_1.md",
+      "scope": ".aistudio",
+      "sizeBytes": 143481,
+      "mtimeIso": "2026-12-11T20:06:02.205Z",
+      "sha256": "a4a5f0514a6a3c7377541f0cc8b292b976fc04457250d531bbc4fe78e6ad7ab2"
+    },
+    {
+      "path": ".aistudio/artifacts/brain/412de792-02e7-4524-a131-e5ec34a4d95c/.system_generated/logs/media/step_913_media_2.md",
+      "scope": ".aistudio",
+      "sizeBytes": 128221,
+      "mtimeIso": "2026-12-11T20:06:04.609Z",
+      "sha256": "a0a9e85a224c1e8c61ea2006f0ef80cdff94f3e1009bbd0db8227a5476a8cedc"
+    },
+    {
+      "path": ".aistudio/artifacts/brain/412de792-02e7-4524-a131-e5ec34a4d95c/implementation_plan.md",
+      "scope": ".aistudio",
+      "sizeBytes": 82847,
+      "mtimeIso": "2026-12-11T20:01:41.419Z",
+      "sha256": "3e5ff135879e22e0467159497b64487766d57c50f8d8d621549158377f3fcb76"
+    },
+    {
+      "path": ".aistudio/artifacts/brain/412de792-02e7-4524-a131-e5ec34a4d95c/implementation_plan.md.metadata.json",
+      "scope": ".aistudio",
+      "sizeBytes": 860,
+      "mtimeIso": "2026-12-11T20:01:42.511Z",
+      "sha256": "43b451478a241f4547f4943e42ffaa31620df403aaf7a82111bb3f98db1396d5"
+    },
+    {
+      "path": ".aistudio/artifacts/brain/554a1367-ae9d-44e6-8d3d-4d2a10adaf90/implementation_plan.md",
+      "scope": ".aistudio",
+      "sizeBytes": 26317,
+      "mtimeIso": "2026-12-11T16:55:25.735Z",
+      "sha256": "7bad5402cc19e222d7beeeaee6233771fdbf00189b888cdd52179988d715a581"
+    },
+    {
+      "path": ".aistudio/artifacts/brain/554a1367-ae9d-44e6-8d3d-4d2a10adaf90/implementation_plan.md.metadata.json",
+      "scope": ".aistudio",
+      "sizeBytes": 997,
+      "mtimeIso": "2026-12-11T16:55:25.764Z",
+      "sha256": "f394e09c34d8646adf8ace2de1be7f5db6367ef1a9393de581cae63dc5cf714a"
+    },
+    {
+      "path": ".aistudio/artifacts/brain/71a9e525-6d00-4f0b-8e42-fd0a75a8a9d1/implementation_plan.md",
+      "scope": ".aistudio",
+      "sizeBytes": 36347,
+      "mtimeIso": "2026-12-11T16:55:25.708Z",
+      "sha256": "6c0be75452cfb881cf47bd8eda0832f3e649abbeb0622c3c1d34f4f705446c48"
+    },
+    {
+      "path": ".aistudio/artifacts/brain/71a9e525-6d00-4f0b-8e42-fd0a75a8a9d1/implementation_plan.md.metadata.json",
+      "scope": ".aistudio",
+      "sizeBytes": 1305,
+      "mtimeIso": "2026-12-11T16:55:25.699Z",
+      "sha256": "3cb3b8106a91e2f301b087ecbf08582070fb528fc097a13d4eef320fef491730"
+    },
+    {
+      "path": ".aistudio/artifacts/brain/9474ab71-711e-48f3-bc76-86c63e748135/.system_generated/logs/media/step_928_media_0.md",
+      "scope": ".aistudio",
+      "sizeBytes": 78591,
+      "mtimeIso": "2026-12-11T16:55:25.760Z",
+      "sha256": "b0e98054bfa973e32db1234862eeda89d35d7a87c9efbbe314d034874435ea7d"
+    },
+    {
+      "path": ".aistudio/artifacts/brain/9474ab71-711e-48f3-bc76-86c63e748135/.system_generated/logs/media/step_928_media_1.md",
+      "scope": ".aistudio",
+      "sizeBytes": 57438,
+      "mtimeIso": "2026-12-11T16:55:25.832Z",
+      "sha256": "6b15300a848baefc73d84265341d7e9b8a04a05aedd579c212b22e27b626b9ae"
+    },
+    {
+      "path": ".aistudio/artifacts/brain/9474ab71-711e-48f3-bc76-86c63e748135/implementation_plan.md",
+      "scope": ".aistudio",
+      "sizeBytes": 41092,
+      "mtimeIso": "2026-12-11T16:55:25.703Z",
+      "sha256": "eda29d3cff6d8b19626f471544ae45f4b8084e609823dd926373e4a5e803790c"
+    },
+    {
+      "path": ".aistudio/artifacts/brain/9474ab71-711e-48f3-bc76-86c63e748135/implementation_plan.md.metadata.json",
+      "scope": ".aistudio",
+      "sizeBytes": 596,
+      "mtimeIso": "2026-12-11T16:55:25.770Z",
+      "sha256": "ffaa99625bf855c98b40148d4b6be99a291c5b1a2132cca62b4669764d2e6e2f"
+    },
+    {
+      "path": ".aistudio/artifacts/brain/d2f1bc1e-7940-46ee-87f5-646a32c4fe8d/implementation_plan.md",
+      "scope": ".aistudio",
+      "sizeBytes": 20329,
+      "mtimeIso": "2026-12-11T16:55:25.800Z",
+      "sha256": "dbf3f9240cdb5133fe875055bf70a8f8f841ae7326fb697803ad9d214d1477ea"
+    },
+    {
+      "path": ".aistudio/artifacts/brain/d2f1bc1e-7940-46ee-87f5-646a32c4fe8d/implementation_plan.md.metadata.json",
+      "scope": ".aistudio",
+      "sizeBytes": 479,
+      "mtimeIso": "2026-12-11T16:55:25.870Z",
+      "sha256": "c8e5e07a02111e282eb26db2cc6c2457620d5cd25e3c1ed99ee7d4e453f37b88"
+    },
+    {
+      "path": ".gitignore",
+      "scope": "(root)",
+      "sizeBytes": 490,
+      "mtimeIso": "2026-12-11T16:55:25.800Z",
+      "sha256": "c522adb2875f7c8b6781c21f8d9dd2bb22ea183fa869dfd96a1ff26651a8cb69"
+    },
+    {
+      "path": "app/build.gradle.kts",
+      "scope": "app",
+      "sizeBytes": 3671,
+      "mtimeIso": "2026-12-11T20:19:13.916Z",
+      "sha256": "293db63ef96c41b8a4fba70b1c9ec79d1870c6f15d8b013615d60424c16176e7"
+    },
+    {
+      "path": "app/google-services.json",
+      "scope": "app",
+      "sizeBytes": 1682,
+      "mtimeIso": "2026-12-11T16:55:25.817Z",
+      "sha256": "9031c3d75bb81090edc3a87d4439adac3327f57aab48ed96f16e2e05addb03b6"
+    },
+    {
+      "path": "app/proguard-rules.pro",
+      "scope": "app",
+      "sizeBytes": 1850,
+      "mtimeIso": "2026-12-11T16:55:25.921Z",
+      "sha256": "f1d4b280a8ca67699987b79c419ebec17792e17c3a6cdee3f037cca1ec50bdad"
+    },
+    {
+      "path": "app/schemas/com.example.data.local.MizanDatabase/6.json",
+      "scope": "app",
+      "sizeBytes": 197566,
+      "mtimeIso": "2026-12-11T16:55:25.847Z",
+      "sha256": "ca0079178ebdb9558aeb64a60f5958d296ece24c90e2ea5ffa3815a07351addc"
+    },
+    {
+      "path": "app/schemas/com.example.data.local.MizanDatabase/7.json",
+      "scope": "app",
+      "sizeBytes": 205190,
+      "mtimeIso": "2026-12-11T16:55:25.751Z",
+      "sha256": "eb4e2578e22ed9ccb8db13a1f6f26fb641206346d4d08d4ba481294ef5203b74"
+    },
+    {
+      "path": "app/schemas/com.example.data.local.MizanDatabase/8.json",
+      "scope": "app",
+      "sizeBytes": 208537,
+      "mtimeIso": "2026-12-11T16:55:25.738Z",
+      "sha256": "c86a20fe1e0209d3de5582fa7a97c21136b11fbd731f81b393d4e3737f8dba2d"
+    },
+    {
+      "path": "app/src/main/AndroidManifest.xml",
+      "scope": "app",
+      "sizeBytes": 2586,
+      "mtimeIso": "2026-12-11T20:19:07.566Z",
+      "sha256": "6c52c86fe7b3bc7a04b6b551fef59ce80ac67dc27c70b08f979522266849ce2a"
+    },
+    {
+      "path": "app/src/main/java/com/example/AppCheckConfig.kt",
+      "scope": "app",
+      "sizeBytes": 2934,
+      "mtimeIso": "2026-12-11T16:55:25.884Z",
+      "sha256": "8e21471db805fd28f2a9b0c87be2be8e02e4aa360e036f6e31b395edbe5e755d"
+    },
+    {
+      "path": "app/src/main/java/com/example/data/cloud/CloudSyncRepository.kt",
+      "scope": "app",
+      "sizeBytes": 34010,
+      "mtimeIso": "2026-12-11T20:14:49.286Z",
+      "sha256": "4991a81f92f3956e18f6dd47b407990c504dd4f33d6d8016ae35547a581fd077"
+    },
+    {
+      "path": "app/src/main/java/com/example/data/cloud/FirestoreErrorHandler.kt",
+      "scope": "app",
+      "sizeBytes": 1863,
+      "mtimeIso": "2026-12-11T16:55:25.745Z",
+      "sha256": "d5a53104793faf1e51136ab79daa0a52c49ea78c6184360d61299896f1249cf4"
+    },
+    {
+      "path": "app/src/main/java/com/example/data/cloud/FirestoreModels.kt",
+      "scope": "app",
+      "sizeBytes": 4782,
+      "mtimeIso": "2026-12-11T20:14:47.955Z",
+      "sha256": "e0005fa8332d2415a04998508a8956c4789e6e0eed312a094afbcfdab0b79ee5"
+    },
+    {
+      "path": "app/src/main/java/com/example/data/cloud/GoogleSignInHelper.kt",
+      "scope": "app",
+      "sizeBytes": 6268,
+      "mtimeIso": "2026-12-11T16:55:25.899Z",
+      "sha256": "58c6b832f3dbc13b8ae2f46ee499c35fd28e274e9ba89793e6584eb3786833c7"
+    },
+    {
+      "path": "app/src/main/java/com/example/data/local/dao/CommercialDao.kt",
+      "scope": "app",
+      "sizeBytes": 9289,
+      "mtimeIso": "2026-12-11T16:55:25.856Z",
+      "sha256": "7be466ba32093098de7df8a3f7245693b3a8c35e07fc046954b3b4d34ad1da49"
+    },
+    {
+      "path": "app/src/main/java/com/example/data/local/dao/CommercialV6Dao.kt",
+      "scope": "app",
+      "sizeBytes": 11660,
+      "mtimeIso": "2026-12-11T20:09:41.019Z",
+      "sha256": "13ac2d987e5c0572d1eb869f4d369a437c60b63e870bea095b27e747bdeb12fc"
+    },
+    {
+      "path": "app/src/main/java/com/example/data/local/dao/EnterpriseDao.kt",
+      "scope": "app",
+      "sizeBytes": 12628,
+      "mtimeIso": "2026-12-11T16:55:25.795Z",
+      "sha256": "f138b0b4f7bfce5f6a59ecbebd9c64c2cb738589ae4ce9e1f5d0babdd8bee835"
+    },
+    {
+      "path": "app/src/main/java/com/example/data/local/dao/GrowthDao.kt",
+      "scope": "app",
+      "sizeBytes": 5334,
+      "mtimeIso": "2026-12-11T16:55:25.825Z",
+      "sha256": "10a37dda5050d0766d6deaf904f97c10b832f56cd8c8887af16efe9330ab8b4b"
+    },
+    {
+      "path": "app/src/main/java/com/example/data/local/dao/LedgerDao.kt",
+      "scope": "app",
+      "sizeBytes": 7803,
+      "mtimeIso": "2026-12-11T16:55:25.926Z",
+      "sha256": "23454753deb5f47f1a6d9ae690357a3b033fb0009fa957f3a7274974a0fe399a"
+    },
+    {
+      "path": "app/src/main/java/com/example/data/local/dao/PrintingAndAttachmentsV7Dao.kt",
+      "scope": "app",
+      "sizeBytes": 3052,
+      "mtimeIso": "2026-12-11T16:55:25.737Z",
+      "sha256": "8adb6f11a12ca677f2ebadea372bfa321b4337958d837095d47418d11ee31285"
+    },
+    {
+      "path": "app/src/main/java/com/example/data/local/dao/RentalAndMonetizationDao.kt",
+      "scope": "app",
+      "sizeBytes": 8649,
+      "mtimeIso": "2026-12-11T16:55:25.733Z",
+      "sha256": "3f765cc9b380b45219df6cd2ccbc9af49f7f98488d8a82280d8241a597955c6d"
+    },
+    {
+      "path": "app/src/main/java/com/example/data/local/dao/ReportSqlDao.kt",
+      "scope": "app",
+      "sizeBytes": 11039,
+      "mtimeIso": "2026-12-11T16:55:25.805Z",
+      "sha256": "a76b297c1084037b3e4b68299c9b38b9bbbc2aa968fd564f9cd1541a37d93bcc"
+    },
+    {
+      "path": "app/src/main/java/com/example/data/local/dao/SyncOutboxV8Dao.kt",
+      "scope": "app",
+      "sizeBytes": 2355,
+      "mtimeIso": "2026-12-11T16:55:25.785Z",
+      "sha256": "b93b96ddfffafeb0b0bd511924b09d1abfe31bb7ffd39bb82d7469194d1a5598"
+    },
+    {
+      "path": "app/src/main/java/com/example/data/local/entity/CommercialEntities.kt",
+      "scope": "app",
+      "sizeBytes": 9198,
+      "mtimeIso": "2026-12-11T16:55:25.935Z",
+      "sha256": "8c0b5c50295f65c4aaf4456029d5cfd3a1174ead7cc21aa78fad279b933813ae"
+    },
+    {
+      "path": "app/src/main/java/com/example/data/local/entity/CommercialGrowthEntities.kt",
+      "scope": "app",
+      "sizeBytes": 4054,
+      "mtimeIso": "2026-12-11T16:55:25.685Z",
+      "sha256": "ff16d411794d7fe8e53ae012152cd8b397487f10e6648f0f81575f1898a553a5"
+    },
+    {
+      "path": "app/src/main/java/com/example/data/local/entity/CommercialV6Entities.kt",
+      "scope": "app",
+      "sizeBytes": 6131,
+      "mtimeIso": "2026-12-11T16:55:25.774Z",
+      "sha256": "ad745227d8ea881918faeda12f6b23c45912ac3ccdc60e920f695d21ed322f61"
+    },
+    {
+      "path": "app/src/main/java/com/example/data/local/entity/CoreLedgerEntities.kt",
+      "scope": "app",
+      "sizeBytes": 7832,
+      "mtimeIso": "2026-12-11T20:14:35.023Z",
+      "sha256": "b9ada17aa70fa1acc2af1c43142ea2290d1eb1eea4701e3669b898aa33df25b7"
+    },
+    {
+      "path": "app/src/main/java/com/example/data/local/entity/EnterpriseEntities.kt",
+      "scope": "app",
+      "sizeBytes": 8997,
+      "mtimeIso": "2026-12-11T16:55:25.680Z",
+      "sha256": "7614bcc90c99f5286881a9493ece71285ab09d8111c71846d00dce2be2c8ac84"
+    },
+    {
+      "path": "app/src/main/java/com/example/data/local/entity/PrintingAndAttachmentsV7Entities.kt",
+      "scope": "app",
+      "sizeBytes": 2023,
+      "mtimeIso": "2026-12-11T16:55:25.953Z",
+      "sha256": "7c5a7a83a6978e984e5d63f59b9e30f3d7537c694c52f02f9075a26357a3846e"
+    },
+    {
+      "path": "app/src/main/java/com/example/data/local/entity/RentalAndMonetizationEntities.kt",
+      "scope": "app",
+      "sizeBytes": 6203,
+      "mtimeIso": "2026-12-11T16:55:25.925Z",
+      "sha256": "33b1582c9985f26f63fd2dbf29f29ae2f7ca159fc80a31fe3c4207a5bc43b0a5"
+    },
+    {
+      "path": "app/src/main/java/com/example/data/local/entity/SyncOutboxV8Entity.kt",
+      "scope": "app",
+      "sizeBytes": 1111,
+      "mtimeIso": "2026-12-11T16:55:25.833Z",
+      "sha256": "b2e9ebb094dec2b990197045c359bbfd56d2941b38789cf390ecb6e6a5904283"
+    },
+    {
+      "path": "app/src/main/java/com/example/data/local/MizanDatabase.kt",
+      "scope": "app",
+      "sizeBytes": 45857,
+      "mtimeIso": "2026-12-11T20:09:29.549Z",
+      "sha256": "a474254639fd5792aa24c581696067bfd3ebdd27eac36278432c3367143a26e6"
+    },
+    {
+      "path": "app/src/main/java/com/example/data/prefs/MizanPreferences.kt",
+      "scope": "app",
+      "sizeBytes": 9442,
+      "mtimeIso": "2026-12-11T20:09:28.144Z",
+      "sha256": "a9f2b6c1b39b3efdfbba16d1a0eb672419c0a6ab4a3336035582d1dcecab1f8c"
+    },
+    {
+      "path": "app/src/main/java/com/example/data/repository/AdvancedAccountingRepository.kt",
+      "scope": "app",
+      "sizeBytes": 29775,
+      "mtimeIso": "2026-12-11T20:17:46.836Z",
+      "sha256": "858967732fb7894b9273d678f6593a5d1c64dcb13fa57f43ad6e6a235e5f6c68"
+    },
+    {
+      "path": "app/src/main/java/com/example/data/repository/BranchAndRecurringRepository.kt",
+      "scope": "app",
+      "sizeBytes": 13067,
+      "mtimeIso": "2026-12-11T20:17:39.217Z",
+      "sha256": "bb6300bce7bf4426181d347ed8396dabdf90842af153fe8eb042e6f72ffc0a94"
+    },
+    {
+      "path": "app/src/main/java/com/example/data/repository/CommercialRepository.kt",
+      "scope": "app",
+      "sizeBytes": 102228,
+      "mtimeIso": "2026-12-11T16:55:25.743Z",
+      "sha256": "d3dbb6a86ffdc3a0821c5a301f4ca8d349cb8ad1987a27772387f1583446218f"
+    },
+    {
+      "path": "app/src/main/java/com/example/data/repository/CompanyProvisioningRepository.kt",
+      "scope": "app",
+      "sizeBytes": 39991,
+      "mtimeIso": "2026-12-11T20:14:37.321Z",
+      "sha256": "ad94255e4096eec5ab44b961f3e6ecf0645d49286ca013b9cb1784e47af7ddb0"
+    },
+    {
+      "path": "app/src/main/java/com/example/data/repository/DocumentAttachmentRepository.kt",
+      "scope": "app",
+      "sizeBytes": 13679,
+      "mtimeIso": "2026-12-11T20:18:49.350Z",
+      "sha256": "a648f350fa4c7e7b5aa072a05083c4129351866644a548a3596d4290d8d24ea6"
+    },
+    {
+      "path": "app/src/main/java/com/example/data/repository/DocumentSequenceRepository.kt",
+      "scope": "app",
+      "sizeBytes": 9443,
+      "mtimeIso": "2026-12-11T20:09:41.878Z",
+      "sha256": "32d4bc610482d9338880e09152184e9fe758ad567c2a258bb785c53ae642a2be"
+    },
+    {
+      "path": "app/src/main/java/com/example/data/repository/HrAndGovernanceRepository.kt",
+      "scope": "app",
+      "sizeBytes": 29269,
+      "mtimeIso": "2026-12-11T20:18:15.748Z",
+      "sha256": "53cb1311abf0e901c3f4eb9cf8f20aa136c8a7e36dae9c6f8b11b072601a8e0a"
+    },
+    {
+      "path": "app/src/main/java/com/example/data/repository/ImportStagingRepository.kt",
+      "scope": "app",
+      "sizeBytes": 20512,
+      "mtimeIso": "2026-12-11T20:10:58.051Z",
+      "sha256": "545e7ac71b056b1e9d8434906066ee895f41f696ff8136e7f6ca4a03866109e2"
+    },
+    {
+      "path": "app/src/main/java/com/example/data/repository/InventoryAndGovernanceRepository.kt",
+      "scope": "app",
+      "sizeBytes": 34592,
+      "mtimeIso": "2026-12-11T20:17:26.944Z",
+      "sha256": "d9658435f99f57303e5f8128e1c2756a419cbb40c88013166bb7b66fb3788135"
+    },
+    {
+      "path": "app/src/main/java/com/example/data/repository/LedgerRepository.kt",
+      "scope": "app",
+      "sizeBytes": 25530,
+      "mtimeIso": "2026-12-11T16:55:25.864Z",
+      "sha256": "30a00f074ae76861029ec4900550b16809ebf0c8c02eed01a5f7c3742946b53b"
+    },
+    {
+      "path": "app/src/main/java/com/example/data/repository/PartyStatementRepository.kt",
+      "scope": "app",
+      "sizeBytes": 13737,
+      "mtimeIso": "2026-12-11T16:55:25.836Z",
+      "sha256": "151865932912a73aa0e99f404f647556d35fece642ca9247564f91832a1c3952"
+    },
+    {
+      "path": "app/src/main/java/com/example/data/repository/PosAndTradeRepository.kt",
+      "scope": "app",
+      "sizeBytes": 36361,
+      "mtimeIso": "2026-12-11T16:55:25.724Z",
+      "sha256": "aafd059575c9ae29fce681ae180de6d147c0d9b942ed46b9a84d0d0181ce5ed2"
+    },
+    {
+      "path": "app/src/main/java/com/example/data/repository/RentalLeaseRepository.kt",
+      "scope": "app",
+      "sizeBytes": 38989,
+      "mtimeIso": "2026-12-11T20:17:07.626Z",
+      "sha256": "f5706ffc4373d8d2b8da5c5fbb92cb3ef295437e61279243f92f9355e737a402"
+    },
+    {
+      "path": "app/src/main/java/com/example/data/repository/SyncOutboxRepository.kt",
+      "scope": "app",
+      "sizeBytes": 9012,
+      "mtimeIso": "2026-12-11T16:55:25.782Z",
+      "sha256": "290c12fcd2af88e486b6d0f6e405e7b11b5d50d41df7f74259c98b4c5b1e76a2"
+    },
+    {
+      "path": "app/src/main/java/com/example/data/repository/ThermalPrinterRepository.kt",
+      "scope": "app",
+      "sizeBytes": 8556,
+      "mtimeIso": "2026-12-11T20:11:15.172Z",
+      "sha256": "93ffb3230962defd714d68504be849dc93d37f91770984e40292a97bc7b755ee"
+    },
+    {
+      "path": "app/src/main/java/com/example/data/seed/MizanDemoSeeder.kt",
+      "scope": "app",
+      "sizeBytes": 52054,
+      "mtimeIso": "2026-12-11T16:55:25.832Z",
+      "sha256": "60aac5971d528908e2138795ec2ac973ab0e0d5f6b4fcb0169e919ab0af368d3"
+    },
+    {
+      "path": "app/src/main/java/com/example/domain/ai/AiFinancialDomain.kt",
+      "scope": "app",
+      "sizeBytes": 7482,
+      "mtimeIso": "2026-12-11T16:55:25.911Z",
+      "sha256": "da6da70e750e996fa18cff5e266d3467e94f159f41fa8dd2b2789cc45ad4cbe1"
+    },
+    {
+      "path": "app/src/main/java/com/example/domain/export/DocumentExporter.kt",
+      "scope": "app",
+      "sizeBytes": 69741,
+      "mtimeIso": "2026-12-11T20:10:43.755Z",
+      "sha256": "16d59792bd8ae358460a86f96ddd98e9a81e9bf4b1b6783a88e5646beaa46e88"
+    },
+    {
+      "path": "app/src/main/java/com/example/domain/export/LightweightXlsxWriter.kt",
+      "scope": "app",
+      "sizeBytes": 23041,
+      "mtimeIso": "2026-12-11T20:10:49.159Z",
+      "sha256": "d490882bd2e4a74f4c82b96c64b91bbfa81e8402028c136f02e14379b1cf087f"
+    },
+    {
+      "path": "app/src/main/java/com/example/domain/export/ReportPngExporter.kt",
+      "scope": "app",
+      "sizeBytes": 12567,
+      "mtimeIso": "2026-12-11T16:55:25.815Z",
+      "sha256": "dacf2fbe1857f2bb0b5d8bd529069aef698b062e2bcc56df9ee85acecac2bcfe"
+    },
+    {
+      "path": "app/src/main/java/com/example/domain/export/SpreadsheetSanitizer.kt",
+      "scope": "app",
+      "sizeBytes": 2831,
+      "mtimeIso": "2026-12-11T20:10:22.594Z",
+      "sha256": "82fed4117faab5f8d56033401485215073e21a96cb66317a2cff54f2c7213160"
+    },
+    {
+      "path": "app/src/main/java/com/example/domain/export/ZatcaQrGenerator.kt",
+      "scope": "app",
+      "sizeBytes": 4718,
+      "mtimeIso": "2026-12-11T20:10:42.061Z",
+      "sha256": "612e656b2863145f0d43941ccb440d3a5fd4419fdf9f20b70da6d062ab1dd2c8"
+    },
+    {
+      "path": "app/src/main/java/com/example/domain/importexport/SpreadsheetParser.kt",
+      "scope": "app",
+      "sizeBytes": 8086,
+      "mtimeIso": "2026-12-11T16:55:25.914Z",
+      "sha256": "798d70ef562a65da6a3e29d608293cff123ad4796369962a4eeac9da4841cacb"
+    },
+    {
+      "path": "app/src/main/java/com/example/domain/model/DomainModels.kt",
+      "scope": "app",
+      "sizeBytes": 15712,
+      "mtimeIso": "2026-12-11T16:55:25.764Z",
+      "sha256": "064d4ecede9d123a716715c94e744fe53444184554eee9b1080d2ed6b8c08620"
+    },
+    {
+      "path": "app/src/main/java/com/example/domain/monetization/EcdsaLicenseVerifier.kt",
+      "scope": "app",
+      "sizeBytes": 6777,
+      "mtimeIso": "2026-12-11T16:55:25.782Z",
+      "sha256": "1ce59ee5dc603d4af0368e53cafad6ceb3338d8ae1fc49bf476cf3b438d24f09"
+    },
+    {
+      "path": "app/src/main/java/com/example/domain/monetization/MonetizationConfig.kt",
+      "scope": "app",
+      "sizeBytes": 5997,
+      "mtimeIso": "2026-12-11T20:19:09.440Z",
+      "sha256": "b552c7b3f7e8e1721d5cb000021b9f0ce80b7258d5eb2a9c5afeece71af027bf"
+    },
+    {
+      "path": "app/src/main/java/com/example/domain/monetization/QuotaManager.kt",
+      "scope": "app",
+      "sizeBytes": 23592,
+      "mtimeIso": "2026-12-11T16:55:25.745Z",
+      "sha256": "7c4828baf71b1cd0bb4c5b4de75f6a5b0e8eaa21276473eee544d5bd70b5ed47"
+    },
+    {
+      "path": "app/src/main/java/com/example/domain/monetization/RewardedAdProvider.kt",
+      "scope": "app",
+      "sizeBytes": 4887,
+      "mtimeIso": "2026-12-11T20:19:13.324Z",
+      "sha256": "1417c328b19f6f6a44e149642b3902dfb138c961b990d7bc03390dd23ee08938"
+    },
+    {
+      "path": "app/src/main/java/com/example/domain/money/MoneyEngine.kt",
+      "scope": "app",
+      "sizeBytes": 17156,
+      "mtimeIso": "2026-12-11T16:55:25.738Z",
+      "sha256": "f35e58a5ba2d01edfc6237f1ca8b672f2460393d0bdd38bdfd985d9e9358b4e7"
+    },
+    {
+      "path": "app/src/main/java/com/example/domain/money/OperationRequestHashGuard.kt",
+      "scope": "app",
+      "sizeBytes": 7657,
+      "mtimeIso": "2026-12-11T20:22:50.444Z",
+      "sha256": "33762485818f7214e852f5b59ab982fff26063121295129fd132a994d5d91895"
+    },
+    {
+      "path": "app/src/main/java/com/example/domain/money/QuickCurrencyExchangeEngine.kt",
+      "scope": "app",
+      "sizeBytes": 6014,
+      "mtimeIso": "2026-12-11T16:55:25.902Z",
+      "sha256": "b91d7a3b7a36c327f56e46be6aa1507648936b9733b4ade226f69e8a0b2fa2b7"
+    },
+    {
+      "path": "app/src/main/java/com/example/domain/printing/ArabicBitmapRasterizer.kt",
+      "scope": "app",
+      "sizeBytes": 19837,
+      "mtimeIso": "2026-12-11T20:11:07.492Z",
+      "sha256": "fe8fd8f5e026ce42a6fb35e231e9610891dbbca6eda0a86e1e3dcbacb6645be3"
+    },
+    {
+      "path": "app/src/main/java/com/example/domain/printing/EscPosRasterEncoder.kt",
+      "scope": "app",
+      "sizeBytes": 4939,
+      "mtimeIso": "2026-12-11T16:55:25.791Z",
+      "sha256": "f7b51fd56789809d713cb40bd9908c18b15083b619d4ead7235c8de1c73fee18"
+    },
+    {
+      "path": "app/src/main/java/com/example/domain/printing/ThermalPrinterTransport.kt",
+      "scope": "app",
+      "sizeBytes": 10521,
+      "mtimeIso": "2026-12-11T16:55:25.756Z",
+      "sha256": "a3378c12fba2e4e74229e2fe5aca0af3864ea10ebcba19cfa092b34f73c992e3"
+    },
+    {
+      "path": "app/src/main/java/com/example/domain/reports/DailyMovementsAggregator.kt",
+      "scope": "app",
+      "sizeBytes": 14513,
+      "mtimeIso": "2026-12-11T16:55:25.699Z",
+      "sha256": "428c6ed9d08a5776ace5352dac46e31096ec414f6f8501d772dabd2f4dc889ed"
+    },
+    {
+      "path": "app/src/main/java/com/example/domain/reports/ReportCalculator.kt",
+      "scope": "app",
+      "sizeBytes": 16401,
+      "mtimeIso": "2026-12-11T20:14:52.218Z",
+      "sha256": "f06a5f853ca73f7e7191a80a65cc60cc92b4a37ab3f802d6be62536798f04ff2"
+    },
+    {
+      "path": "app/src/main/java/com/example/domain/security/EncryptedBackupVault.kt",
+      "scope": "app",
+      "sizeBytes": 12256,
+      "mtimeIso": "2026-12-11T20:08:40.716Z",
+      "sha256": "d663c21b176754211bf2fd6f523faab4bc12779cec4ff16b31b525fae23d9422"
+    },
+    {
+      "path": "app/src/main/java/com/example/domain/security/PortableBackupManager.kt",
+      "scope": "app",
+      "sizeBytes": 30699,
+      "mtimeIso": "2026-12-11T20:08:41.466Z",
+      "sha256": "24de30c1b92ac811bd0e7e7925122449fb29728bf6fca438460905a122010cf0"
+    },
+    {
+      "path": "app/src/main/java/com/example/domain/security/RbacEngine.kt",
+      "scope": "app",
+      "sizeBytes": 6870,
+      "mtimeIso": "2026-12-11T16:55:25.703Z",
+      "sha256": "c009d5c01f664b104ea4c838df43c54416a74f4416db84a62845171b09fabd27"
+    },
+    {
+      "path": "app/src/main/java/com/example/domain/support/CrashlyticsSafeLogger.kt",
+      "scope": "app",
+      "sizeBytes": 2995,
+      "mtimeIso": "2026-12-11T16:55:25.712Z",
+      "sha256": "b89c8a38e2aae7805199842a62f10d47ac92a1d249738e79f9281b5206289dae"
+    },
+    {
+      "path": "app/src/main/java/com/example/MainActivity.kt",
+      "scope": "app",
+      "sizeBytes": 854,
+      "mtimeIso": "2026-12-11T20:19:11.780Z",
+      "sha256": "38382ef5d34442d689e30dbf6e20ddb8f8fdee652f2cd1d5683fdcb1275cead8"
+    },
+    {
+      "path": "app/src/main/java/com/example/MizanAppContainer.kt",
+      "scope": "app",
+      "sizeBytes": 14053,
+      "mtimeIso": "2026-12-11T20:09:43.896Z",
+      "sha256": "4e0a3a844514eef2516167fef801f9a448f87a16e9edad7b8f5f32315fc37144"
+    },
+    {
+      "path": "app/src/main/java/com/example/MizanApplication.kt",
+      "scope": "app",
+      "sizeBytes": 2521,
+      "mtimeIso": "2026-12-11T20:19:14.459Z",
+      "sha256": "6221a669cd4d024272af9d83f164a974062f7f403dae9741ca55e751148aebdf"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/components/MizanComponents.kt",
+      "scope": "app",
+      "sizeBytes": 22627,
+      "mtimeIso": "2026-12-11T16:55:25.690Z",
+      "sha256": "0e43f59f7514087c1da546f03168ff390e063763dacf3a9eb6765c0bb2645ead"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/i18n/MizanStrings.kt",
+      "scope": "app",
+      "sizeBytes": 12509,
+      "mtimeIso": "2026-12-11T16:55:25.860Z",
+      "sha256": "0c9b4be20c5c2000e246e7f11a0f1803400c30bd9dde5bcb6f1e8a4b498c21db"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/MizanAppRoot.kt",
+      "scope": "app",
+      "sizeBytes": 87415,
+      "mtimeIso": "2026-12-11T20:15:28.263Z",
+      "sha256": "e465fd621409102069f29182ddf04410c4c0c81556497661a616c989ab70b06c"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/screens/AiFinancialAdvisorSheet.kt",
+      "scope": "app",
+      "sizeBytes": 20527,
+      "mtimeIso": "2026-12-11T20:15:24.258Z",
+      "sha256": "1e61eafca9c59b6f0b9e38929fed605299d461e35976ecb293cefe21dbd6ae2e"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/screens/AiInvoiceScannerSheet.kt",
+      "scope": "app",
+      "sizeBytes": 24094,
+      "mtimeIso": "2026-12-11T20:15:25.811Z",
+      "sha256": "462b090f1943715628c59ddf94e1a0b458bf5ecef941cd17592a1219c34a04f4"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/screens/ApprovalsScreen.kt",
+      "scope": "app",
+      "sizeBytes": 13037,
+      "mtimeIso": "2026-12-11T16:55:25.873Z",
+      "sha256": "5eb7811438d13f782dc8c5ff5872c2bd1c4868f956571b7ae9151f4ac6a05627"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/screens/BarcodeScannerDialog.kt",
+      "scope": "app",
+      "sizeBytes": 13037,
+      "mtimeIso": "2026-12-11T16:55:25.802Z",
+      "sha256": "85ddc7f83ee1a9a8f5f358e4075a5d1c4bd6d93d8d02cfd6043b2904029276b9"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/screens/BranchesScreen.kt",
+      "scope": "app",
+      "sizeBytes": 17643,
+      "mtimeIso": "2026-12-11T16:55:25.824Z",
+      "sha256": "cc69696649ce0c4283877016e29adaaf95c92054983b131398840ed9373bf2bf"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/screens/ChartOfAccountsSheet.kt",
+      "scope": "app",
+      "sizeBytes": 15043,
+      "mtimeIso": "2026-12-11T20:15:05.969Z",
+      "sha256": "2a7bb4264eef316234aac4c33d9c7a84162e75fd72f70e592d3840d367517ee2"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/screens/CommercialInvoiceEditorSheet.kt",
+      "scope": "app",
+      "sizeBytes": 44607,
+      "mtimeIso": "2026-12-11T20:15:07.283Z",
+      "sha256": "27e86a86c35d2854300d65f552c037afb64095ba634756f4d4d57f2433c61420"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/screens/CommercialScreen.kt",
+      "scope": "app",
+      "sizeBytes": 78242,
+      "mtimeIso": "2026-12-11T20:15:22.830Z",
+      "sha256": "70e8580e5f8ce386763a28243f682ec3b598a3aa866184464aaf2dee4544900b"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/screens/DailyMovementsReviewScreen.kt",
+      "scope": "app",
+      "sizeBytes": 22909,
+      "mtimeIso": "2026-12-11T20:15:07.899Z",
+      "sha256": "636e09ae2e069693b12911107d2441daa28d9899a951acfba706c53671ac0af5"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/screens/DashboardScreen.kt",
+      "scope": "app",
+      "sizeBytes": 60633,
+      "mtimeIso": "2026-12-11T20:15:03.917Z",
+      "sha256": "1172cf95d4d612683c8608548eb4326853c3764a0af9568de22cbf177b474d6b"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/screens/DataImportWizardSheet.kt",
+      "scope": "app",
+      "sizeBytes": 17518,
+      "mtimeIso": "2026-12-11T20:15:11.023Z",
+      "sha256": "785f6eb6aee9285ade19831dbc80e131e9a82a66eb0a2b40af1471b95041fec8"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/screens/DocumentAttachmentsSheet.kt",
+      "scope": "app",
+      "sizeBytes": 14660,
+      "mtimeIso": "2026-12-11T20:19:05.686Z",
+      "sha256": "f69418e7f79419269757e9575d24db63e4e1ac6b02c581321386a89fbda82b27"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/screens/HrExpensesScreen.kt",
+      "scope": "app",
+      "sizeBytes": 29356,
+      "mtimeIso": "2026-12-11T20:15:26.814Z",
+      "sha256": "1c08844e147bd1598a7550897a211e390fb0f40798aaea11d2585fb0bc3a21ea"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/screens/InventoryEnrichmentSheets.kt",
+      "scope": "app",
+      "sizeBytes": 28522,
+      "mtimeIso": "2026-12-11T20:15:23.423Z",
+      "sha256": "b6e232e83625405e2a02f62874f09d7e07c9301e8a2a196a8c7315e10980a327"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/screens/InventoryScreen.kt",
+      "scope": "app",
+      "sizeBytes": 45222,
+      "mtimeIso": "2026-12-11T20:15:04.780Z",
+      "sha256": "f77760714f25c8ccfd1aacf182ecb15572cc4ae999feb8124163fb6a593af74f"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/screens/LearningGuideScreen.kt",
+      "scope": "app",
+      "sizeBytes": 13493,
+      "mtimeIso": "2026-12-11T16:55:25.694Z",
+      "sha256": "5ae6f69781e5245c58dcc55f3e172254dff9f980ba39e38ea1677e59d8d89614"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/screens/LedgerScreen.kt",
+      "scope": "app",
+      "sizeBytes": 49168,
+      "mtimeIso": "2026-12-11T20:15:06.471Z",
+      "sha256": "5acfd0628f3da7b8587cb4ad85cf45a0b14a07827016a5beb2c724d77408aa60"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/screens/PartyStatementSheet.kt",
+      "scope": "app",
+      "sizeBytes": 14263,
+      "mtimeIso": "2026-12-11T16:55:25.861Z",
+      "sha256": "948785a2a86d748132b71d0bc184326986363f66d987d287222d71782288cdf5"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/screens/PosScreen.kt",
+      "scope": "app",
+      "sizeBytes": 44686,
+      "mtimeIso": "2026-12-11T20:15:26.856Z",
+      "sha256": "d01cebf95ddb4f791aced055c5ed836d231f94da316ebbea57c9850e45b326cb"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/screens/QuickCurrencyExchangeScreen.kt",
+      "scope": "app",
+      "sizeBytes": 28990,
+      "mtimeIso": "2026-12-11T20:15:08.647Z",
+      "sha256": "7cc8cd2bba645be49994943f7bc7623a17f0bee84acd6a65cb4f21575fd7dc3b"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/screens/RentalsScreen.kt",
+      "scope": "app",
+      "sizeBytes": 80612,
+      "mtimeIso": "2026-12-11T16:55:25.846Z",
+      "sha256": "e73806da960de5f69dc2b11c7e2f1d0cdf38c3d9802c44109416841a2d4b4a58"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/screens/ReportsScreen.kt",
+      "scope": "app",
+      "sizeBytes": 46569,
+      "mtimeIso": "2026-12-11T20:15:09.852Z",
+      "sha256": "5e397f23fbe6e0befed785d50673f9352a44752f73619d9fd3235972e2ee2f1b"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/screens/SecurityBackupScreen.kt",
+      "scope": "app",
+      "sizeBytes": 56172,
+      "mtimeIso": "2026-12-11T16:55:25.775Z",
+      "sha256": "bb5ceb23b4e85a384004b624561170c45888c6ee90d019773b75f6b19ca7fb05"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/screens/SettingsScreen.kt",
+      "scope": "app",
+      "sizeBytes": 45777,
+      "mtimeIso": "2026-12-11T20:16:04.946Z",
+      "sha256": "eab630a8a8a24b7e1505b290ee1c30355a6110070598e0d22a01025c2a30c79c"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/screens/SubscriptionsAndSupportScreens.kt",
+      "scope": "app",
+      "sizeBytes": 42084,
+      "mtimeIso": "2026-12-11T16:55:25.795Z",
+      "sha256": "1fd763cce09f77e32d5c68b501136b5cb82319c4dd24d257837207ced45549a1"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/screens/SyncStatusSheet.kt",
+      "scope": "app",
+      "sizeBytes": 13558,
+      "mtimeIso": "2026-12-11T16:55:25.835Z",
+      "sha256": "13c178a7ecd00c9d07fa25f7efb7a7191c7dce623a3882ae5cd7fdf95a3528fb"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/screens/ThermalPrinterSettingsSheet.kt",
+      "scope": "app",
+      "sizeBytes": 25605,
+      "mtimeIso": "2026-12-11T16:55:25.710Z",
+      "sha256": "9c85c32249029536e8c96de917674eb34b19e6a1c822f7ac2f71575269fbd49b"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/screens/TreasuryAssetsScreen.kt",
+      "scope": "app",
+      "sizeBytes": 52502,
+      "mtimeIso": "2026-12-11T20:15:21.974Z",
+      "sha256": "a1e83b9a40ab89aa9f6efb04695c8721dddb88dab70d4d31dfaecb588af09b39"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/screens/VoucherEditorSheet.kt",
+      "scope": "app",
+      "sizeBytes": 29018,
+      "mtimeIso": "2026-12-11T20:15:09.310Z",
+      "sha256": "23bc93824aa49470acb83d898c4157212b00e8fcbaf633e27a5f5f40220a5ceb"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/screens/WelcomeAndAuthScreens.kt",
+      "scope": "app",
+      "sizeBytes": 55290,
+      "mtimeIso": "2026-12-11T16:55:25.717Z",
+      "sha256": "1ff9cc4020f0fc5e2f173c5c2415be1e9b8ef24be4c06444e0f97d18b5990120"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/theme/Color.kt",
+      "scope": "app",
+      "sizeBytes": 4265,
+      "mtimeIso": "2026-12-11T16:55:25.761Z",
+      "sha256": "17b6abea60d8de82fb77d6ce0da3ed7320d5d7ed10107c07bbe217637b9244a7"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/theme/Theme.kt",
+      "scope": "app",
+      "sizeBytes": 981,
+      "mtimeIso": "2026-12-11T16:55:25.691Z",
+      "sha256": "4509064f107120e0d59ed838704a352214ebba2612acb10d3daa4975b4f9a1a7"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/theme/Type.kt",
+      "scope": "app",
+      "sizeBytes": 3123,
+      "mtimeIso": "2026-12-11T16:55:25.813Z",
+      "sha256": "15433d7e6e1bc2069b7591fb64a37b68ed6cb7a9438b6b63425086599e49fb6c"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/viewmodel/AccountBackupViewModel.kt",
+      "scope": "app",
+      "sizeBytes": 9348,
+      "mtimeIso": "2026-12-11T16:55:25.866Z",
+      "sha256": "94ae5a76898ed50e2d15b43912ce4475046b53ab2a1e4832b25799644c009161"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/viewmodel/AiFinancialAdvisorViewModel.kt",
+      "scope": "app",
+      "sizeBytes": 9494,
+      "mtimeIso": "2026-12-11T16:55:25.927Z",
+      "sha256": "e817e42ce71d77ac1fcf4174899e3e2da6491bd958c694d45fad6c749c52513d"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/viewmodel/AiInvoiceScannerViewModel.kt",
+      "scope": "app",
+      "sizeBytes": 8325,
+      "mtimeIso": "2026-12-11T16:55:25.820Z",
+      "sha256": "c55a0e399b5811dce346002382387a975129fdf95edb7d59c26774f6f8ea238c"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/viewmodel/CloudAuthSyncViewModel.kt",
+      "scope": "app",
+      "sizeBytes": 7945,
+      "mtimeIso": "2026-12-11T16:55:25.861Z",
+      "sha256": "6c5945defb5f75fd1bbe5e863d5bf219b3e8208db337ae7a94b542e711e732eb"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/viewmodel/DailyMovementsReviewViewModel.kt",
+      "scope": "app",
+      "sizeBytes": 1946,
+      "mtimeIso": "2026-12-11T16:55:25.865Z",
+      "sha256": "ae9e83f5ba4cc0387c33e89e4c064e65ae34b0687eb056a154b04b39e0a879f9"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/viewmodel/DataImportViewModel.kt",
+      "scope": "app",
+      "sizeBytes": 6859,
+      "mtimeIso": "2026-12-11T16:55:25.679Z",
+      "sha256": "c61a55bef8f31cbe7dd2193b85f3685f31c939d2c92dcd559d47241cbe825bfa"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/viewmodel/DocumentAttachmentsViewModel.kt",
+      "scope": "app",
+      "sizeBytes": 4384,
+      "mtimeIso": "2026-12-11T20:19:00.153Z",
+      "sha256": "fc81b68d5431fed0ab87c6c649489a95f0b83f057a6a79171d1ff1f658a54167"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/viewmodel/InventoryAndGovernanceViewModel.kt",
+      "scope": "app",
+      "sizeBytes": 13059,
+      "mtimeIso": "2026-12-11T16:55:25.807Z",
+      "sha256": "b6f4c9b1abe0253c0be284087f6a7e6ecd696bcfe54b16a9b38bd438b1e7e761"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/viewmodel/InvoiceEditorViewModel.kt",
+      "scope": "app",
+      "sizeBytes": 7275,
+      "mtimeIso": "2026-12-11T16:55:25.836Z",
+      "sha256": "db4a6c5428a5c9dbf280294f2e6520dbef4a4c44926a667a97979457fb256edb"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/viewmodel/LearningGuideViewModel.kt",
+      "scope": "app",
+      "sizeBytes": 19568,
+      "mtimeIso": "2026-12-11T16:55:25.743Z",
+      "sha256": "6ab1e2d83ec691e367f07307267f55df43776ce204c67cd894fe1749c4075af4"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/viewmodel/LocalAccountLockViewModel.kt",
+      "scope": "app",
+      "sizeBytes": 4877,
+      "mtimeIso": "2026-12-11T16:55:25.878Z",
+      "sha256": "4e0ccb78aec25b0855758236962463e9b2fa150f5b43fe6e9b352c969d0b1c90"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/viewmodel/MizanErpViewModel.kt",
+      "scope": "app",
+      "sizeBytes": 60471,
+      "mtimeIso": "2026-12-11T20:14:55.415Z",
+      "sha256": "129255f33ffea7df349d17036c66796652a572c40a9e5c0d4e376004afc7c9b0"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/viewmodel/MonetizationViewModel.kt",
+      "scope": "app",
+      "sizeBytes": 13558,
+      "mtimeIso": "2026-12-11T16:55:25.932Z",
+      "sha256": "4fe1583218999ae3de55d4e8415f3136f084fe83560b5b00872cabdb9ff4c798"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/viewmodel/OnboardingWizardViewModel.kt",
+      "scope": "app",
+      "sizeBytes": 14139,
+      "mtimeIso": "2026-12-11T20:14:56.473Z",
+      "sha256": "70d7035df30b17346f926055290cf1e8db8e661a8edb368b722394a6284cc9d3"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/viewmodel/PosCheckoutViewModel.kt",
+      "scope": "app",
+      "sizeBytes": 3340,
+      "mtimeIso": "2026-12-11T16:55:25.899Z",
+      "sha256": "3300c1b813bb5cc79b2524ba83db8d848c81cc17616b014dd115581c043ce222"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/viewmodel/QuickCurrencyExchangeViewModel.kt",
+      "scope": "app",
+      "sizeBytes": 6639,
+      "mtimeIso": "2026-12-11T16:55:25.878Z",
+      "sha256": "9dae0196cf6bfd729bbaa70701d6e773fa28c8e4575caf4a01d92610053b6bb0"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/viewmodel/RentalLeaseViewModel.kt",
+      "scope": "app",
+      "sizeBytes": 11143,
+      "mtimeIso": "2026-12-11T16:55:25.794Z",
+      "sha256": "d376d799e9caf890312eff90433fce42a63a2247d9e34fcbe1012a8f0ecdc7d2"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/viewmodel/ReportsViewModel.kt",
+      "scope": "app",
+      "sizeBytes": 8720,
+      "mtimeIso": "2026-12-11T16:55:25.706Z",
+      "sha256": "8fc53fe179d19e4efcaf60cfcb534d43f458d5fa37998bb968675c86d2cb20d1"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/viewmodel/SupportFeedbackViewModel.kt",
+      "scope": "app",
+      "sizeBytes": 11380,
+      "mtimeIso": "2026-12-11T16:55:25.840Z",
+      "sha256": "10e5547493a96a04b95e506c2798c945816249fba0c7aa5c73fda20d032cc4c3"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/viewmodel/SyncOutboxViewModel.kt",
+      "scope": "app",
+      "sizeBytes": 5346,
+      "mtimeIso": "2026-12-11T16:55:25.839Z",
+      "sha256": "71e0015a5f924f0b1808fd906ac27365e7d1ec42ca165a04bf0aca1ef4da1af5"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/viewmodel/TeamInvitesViewModel.kt",
+      "scope": "app",
+      "sizeBytes": 8537,
+      "mtimeIso": "2026-12-11T16:55:25.741Z",
+      "sha256": "b3037e7c7e3432388798e56f5c59fc8d4b57eb9f7e985344015d9caea6c0f6c9"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/viewmodel/ThermalPrinterViewModel.kt",
+      "scope": "app",
+      "sizeBytes": 9100,
+      "mtimeIso": "2026-12-11T20:11:15.497Z",
+      "sha256": "454a155684df66a33ac0b90eb3058efe1ec1219b4b36abac0c835be2462fa23a"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/viewmodel/VoucherEditorViewModel.kt",
+      "scope": "app",
+      "sizeBytes": 5429,
+      "mtimeIso": "2026-12-11T16:55:25.688Z",
+      "sha256": "16569ac5b31ed42b17f6cbe966cd82dac5cf85b02a1f1597c9d255adb7cc768b"
+    },
+    {
+      "path": "app/src/main/res/drawable/ic_launcher_background.xml",
+      "scope": "app",
+      "sizeBytes": 183,
+      "mtimeIso": "2026-12-11T16:55:25.779Z",
+      "sha256": "024401707ec8fde5a7328b305ad7dae2dff5f109bf8e284a8b62dafcb2159b83"
+    },
+    {
+      "path": "app/src/main/res/drawable/ic_launcher_foreground.xml",
+      "scope": "app",
+      "sizeBytes": 301,
+      "mtimeIso": "2026-12-11T16:55:25.778Z",
+      "sha256": "0333e181b2feb09881dd54081fbae7fa31736c1b0db902fd42b2dd52c2ac4091"
+    },
+    {
+      "path": "app/src/main/res/drawable/mizan_launcher_icon_1796739570721.jpg",
+      "scope": "app",
+      "sizeBytes": 342397,
+      "mtimeIso": "2026-12-11T16:55:25.846Z",
+      "sha256": "bdb3c89a7fcea92bc5a0f279ecc3491eece3e766a7159cfea695fe44b017a043"
+    },
+    {
+      "path": "app/src/main/res/font/ibm_plex_mono.ttf",
+      "scope": "app",
+      "sizeBytes": 40928,
+      "mtimeIso": "2026-12-11T16:55:25.840Z",
+      "sha256": "1cd1e89242bc28dacb665b17a4170abb488fa3a3a652ff0ab578807efd833f39"
+    },
+    {
+      "path": "app/src/main/res/font/ibm_plex_sans_arabic.ttf",
+      "scope": "app",
+      "sizeBytes": 54780,
+      "mtimeIso": "2026-12-11T16:55:25.772Z",
+      "sha256": "f8c6912356f003dab9a96175adc4d7fee2c8127a5d5a212a4c3d6862b432d721"
+    },
+    {
+      "path": "app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml",
+      "scope": "app",
+      "sizeBytes": 273,
+      "mtimeIso": "2026-12-11T16:55:25.797Z",
+      "sha256": "1c832bf194d8eecd439a92bcced0df144c9f566b934b3d7865e983d8ee8dbdeb"
+    },
+    {
+      "path": "app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml",
+      "scope": "app",
+      "sizeBytes": 273,
+      "mtimeIso": "2026-12-11T16:55:25.716Z",
+      "sha256": "1c832bf194d8eecd439a92bcced0df144c9f566b934b3d7865e983d8ee8dbdeb"
+    },
+    {
+      "path": "app/src/main/res/mipmap-hdpi/ic_launcher_round.png",
+      "scope": "app",
+      "sizeBytes": 11729,
+      "mtimeIso": "2026-12-11T16:55:25.785Z",
+      "sha256": "24027ffb940fac153f1c35a5b5ff92b8fdca07afe59026436e4c87680a8fd38d"
+    },
+    {
+      "path": "app/src/main/res/mipmap-hdpi/ic_launcher.png",
+      "scope": "app",
+      "sizeBytes": 11268,
+      "mtimeIso": "2026-12-11T16:55:25.726Z",
+      "sha256": "16c86aad3534c468c95436c0d2f3775fb2decabd9f12e1cb07c1acdbafa0b2ce"
+    },
+    {
+      "path": "app/src/main/res/mipmap-mdpi/ic_launcher_round.png",
+      "scope": "app",
+      "sizeBytes": 9578,
+      "mtimeIso": "2026-12-11T16:55:25.787Z",
+      "sha256": "72d2079acf6a63a9a0ef5c35ede3a1eb3893aa04061d49bcfe9e46f73cff6d0c"
+    },
+    {
+      "path": "app/src/main/res/mipmap-mdpi/ic_launcher.png",
+      "scope": "app",
+      "sizeBytes": 9272,
+      "mtimeIso": "2026-12-11T16:55:25.757Z",
+      "sha256": "d8a181a9040c3b200bf646b86863714cb83640a281041f737144416f47f38c5a"
+    },
+    {
+      "path": "app/src/main/res/mipmap-xhdpi/ic_launcher_round.png",
+      "scope": "app",
+      "sizeBytes": 14303,
+      "mtimeIso": "2026-12-11T16:55:25.724Z",
+      "sha256": "37f1823f58c976c8f1bb7f69c80b1cf847a2aa85f4c8f572a8dd97c94b506c10"
+    },
+    {
+      "path": "app/src/main/res/mipmap-xhdpi/ic_launcher.png",
+      "scope": "app",
+      "sizeBytes": 13657,
+      "mtimeIso": "2026-12-11T16:55:25.841Z",
+      "sha256": "63b7471b27cc35ac18072d8b183cf52c25754f3f03814ad4a7296906f30b4b46"
+    },
+    {
+      "path": "app/src/main/res/mipmap-xxhdpi/ic_launcher_round.png",
+      "scope": "app",
+      "sizeBytes": 20760,
+      "mtimeIso": "2026-12-11T16:55:25.886Z",
+      "sha256": "ea1755c5929181896419c6690c0228fe61cafb403ab8a4627ec576cbfcd9b664"
+    },
+    {
+      "path": "app/src/main/res/mipmap-xxhdpi/ic_launcher.png",
+      "scope": "app",
+      "sizeBytes": 20202,
+      "mtimeIso": "2026-12-11T16:55:25.688Z",
+      "sha256": "9461af86d39c91daa5b6dc75eed77b27858fb1b0dca2541104ad0baffeb6ff1d"
+    },
+    {
+      "path": "app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png",
+      "scope": "app",
+      "sizeBytes": 30202,
+      "mtimeIso": "2026-12-11T16:55:25.750Z",
+      "sha256": "032e01ff64fdf7a574ec914773393c7d9b30885b064ccc834bf2a2a0046245b9"
+    },
+    {
+      "path": "app/src/main/res/mipmap-xxxhdpi/ic_launcher.png",
+      "scope": "app",
+      "sizeBytes": 30269,
+      "mtimeIso": "2026-12-11T16:55:25.747Z",
+      "sha256": "71b04e59c08ea32d7b81b93e3a1c4cd2434a4898cb64003b8b012cc630eba397"
+    },
+    {
+      "path": "app/src/main/res/values/firebase_applet_config.xml",
+      "scope": "app",
+      "sizeBytes": 323,
+      "mtimeIso": "2026-12-11T16:55:25.906Z",
+      "sha256": "3a84da1e8647898a49d6cc47cde5651a55762a3ca2973774331a4274a926d59e"
+    },
+    {
+      "path": "app/src/main/res/values/strings.xml",
+      "scope": "app",
+      "sizeBytes": 558,
+      "mtimeIso": "2026-12-11T16:55:25.732Z",
+      "sha256": "c4b0848f4db2ecb155d4d4267af5dde19e731476488ad14c679930e75ea6fcaf"
+    },
+    {
+      "path": "app/src/main/res/values/themes.xml",
+      "scope": "app",
+      "sizeBytes": 147,
+      "mtimeIso": "2026-12-11T16:55:25.701Z",
+      "sha256": "513f600d1e0a2693bd100304e51cb3e599e5223db83ecefa99cb0757bf253e4f"
+    },
+    {
+      "path": "app/src/main/res/xml/backup_rules.xml",
+      "scope": "app",
+      "sizeBytes": 372,
+      "mtimeIso": "2026-12-11T16:55:25.855Z",
+      "sha256": "cfe4912870dac50a5817299cd60e7d0bb70749c61e2907cfdacedc68d40355be"
+    },
+    {
+      "path": "app/src/main/res/xml/data_extraction_rules.xml",
+      "scope": "app",
+      "sizeBytes": 544,
+      "mtimeIso": "2026-12-11T16:55:25.735Z",
+      "sha256": "24cc830df3425785f9b66901f389cc316a9a4f612c648b877f1af426953c93ae"
+    },
+    {
+      "path": "app/src/main/res/xml/file_paths.xml",
+      "scope": "app",
+      "sizeBytes": 226,
+      "mtimeIso": "2026-12-11T16:55:25.772Z",
+      "sha256": "07e73a98f3a83b7973b01f132f3a7edb5d0c40a320d5c6a455a4ce82abbca3ff"
+    },
+    {
+      "path": "app/src/test/java/com/example/AiFeaturesTest.kt",
+      "scope": "app",
+      "sizeBytes": 4559,
+      "mtimeIso": "2026-12-11T16:55:25.867Z",
+      "sha256": "cdd2c5f83beb965d03be4989e22e37b19b197509a75d0ff5c6544eabf0b730e4"
+    },
+    {
+      "path": "app/src/test/java/com/example/MegaSprint1CommercialInventoryTest.kt",
+      "scope": "app",
+      "sizeBytes": 21611,
+      "mtimeIso": "2026-12-11T16:55:25.849Z",
+      "sha256": "2240ad73a011135a2d270ab89ddaedecc1923098f984b8293a5a7e9eb027d194"
+    },
+    {
+      "path": "app/src/test/java/com/example/MegaSprint2PrintExportImportAttachmentsTest.kt",
+      "scope": "app",
+      "sizeBytes": 18603,
+      "mtimeIso": "2026-12-11T16:55:25.832Z",
+      "sha256": "641eba5358edeb9ce0c6d7a4cfbbec2a73c5adba3f647b78899f19dcc9622cc9"
+    },
+    {
+      "path": "app/src/test/java/com/example/MegaSprint3SyncExchangeReviewTest.kt",
+      "scope": "app",
+      "sizeBytes": 14459,
+      "mtimeIso": "2026-12-11T16:55:25.684Z",
+      "sha256": "56bc39c116347ee505d738c0730ff1f13999f51890f6fce2193ee16b44248866"
+    },
+    {
+      "path": "app/src/test/java/com/example/MizanEnterpriseTest.kt",
+      "scope": "app",
+      "sizeBytes": 8047,
+      "mtimeIso": "2026-12-11T16:55:25.752Z",
+      "sha256": "8f4e749426b5bfb9a0a9feba08522c7d41241c04846635a6eb67d4135ae5b0ad"
+    },
+    {
+      "path": "app/src/test/java/com/example/MizanV3ReleaseTest.kt",
+      "scope": "app",
+      "sizeBytes": 15643,
+      "mtimeIso": "2026-12-11T16:55:25.704Z",
+      "sha256": "0c5bce2701b42ce6b042230962f3ae39ca9263d5802407d7fdcb2a6dc8e416a4"
+    },
+    {
+      "path": "app/src/test/java/com/example/MoneyEngineTest.kt",
+      "scope": "app",
+      "sizeBytes": 14176,
+      "mtimeIso": "2026-12-11T16:55:25.716Z",
+      "sha256": "a67469a818ca33a018fd8362b237762b77b7f583dac77a291b6307733204e90e"
+    },
+    {
+      "path": "app/src/test/java/com/example/Phase1ClosureVerificationTest.kt",
+      "scope": "app",
+      "sizeBytes": 28526,
+      "mtimeIso": "2026-12-11T20:29:34.932Z",
+      "sha256": "9aaf049eb02c6ce609e8ae84f168a739da29ba8c3d03fdc23b951776d3c423c3"
+    },
+    {
+      "path": "app/src/test/java/com/example/Phase1SecurityHardeningTest.kt",
+      "scope": "app",
+      "sizeBytes": 7166,
+      "mtimeIso": "2026-12-11T16:55:25.732Z",
+      "sha256": "11065e9979cf7c8a06ba2068146f429aaf08c8f6f4f7365b4cdbb81f6fdc85f0"
+    },
+    {
+      "path": "build.gradle.kts",
+      "scope": "(root)",
+      "sizeBytes": 325,
+      "mtimeIso": "2026-12-11T16:55:25.821Z",
+      "sha256": "a4f8f88199c5de6f05bac13e9fb44823924bf4f138353eeacdd9d0d248205932"
+    },
+    {
+      "path": "debug.keystore",
+      "scope": "(root)",
+      "sizeBytes": 2650,
+      "mtimeIso": "2026-12-11T16:55:30.356Z",
+      "sha256": "472339aa118f896d8a8d455650f03801b7375ca5689200a770138cd649cd85e4"
+    },
+    {
+      "path": "debug.keystore.base64",
+      "scope": "(root)",
+      "sizeBytes": 3536,
+      "mtimeIso": "2026-12-11T22:13:30.224Z",
+      "sha256": "cb4cbb246e15791a1d59189b17fedabdb03260be1c1347b9af56a17e39f8d05a"
+    },
+    {
+      "path": "docs/unified_spec/MIZAN_EXECUTIVE_REPORT_AND_UNIFIED_SPEC.md",
+      "scope": "docs",
+      "sizeBytes": 49678,
+      "mtimeIso": "2026-12-11T22:12:52.828Z",
+      "sha256": "b825be3521502d9d58614157e63a1408ec3ebea2cb085f710f84c50f01780813"
+    },
+    {
+      "path": "firebase-blueprint.json",
+      "scope": "(root)",
+      "sizeBytes": 14454,
+      "mtimeIso": "2026-12-11T16:55:25.725Z",
+      "sha256": "b2323ded17e4e728d67377ffb9e54409a0ba7ce65d0779226f1e2f2bd5cbabac"
+    },
+    {
+      "path": "firebase.json",
+      "scope": "(root)",
+      "sizeBytes": 221,
+      "mtimeIso": "2026-12-11T16:55:25.676Z",
+      "sha256": "92e12fb9de9679febb3532ef804969a9e61e2226f71fbf6b3c39e72f49f8aca7"
+    },
+    {
+      "path": "firestore.rules",
+      "scope": "(root)",
+      "sizeBytes": 25936,
+      "mtimeIso": "2026-12-11T16:55:25.693Z",
+      "sha256": "6702d3aee7836c08fcdc28b38eb3bc7af029ab2f06d9514369a96781317e02de"
+    },
+    {
+      "path": "firestore.test.js",
+      "scope": "(root)",
+      "sizeBytes": 24621,
+      "mtimeIso": "2026-12-11T16:55:25.763Z",
+      "sha256": "555347c8d84d881c1d6c4fa85e5db666d69b3f9e7c2838b9f38279728133da3b"
+    },
+    {
+      "path": "gradle/libs.versions.toml",
+      "scope": "gradle",
+      "sizeBytes": 4927,
+      "mtimeIso": "2026-12-11T16:55:25.733Z",
+      "sha256": "ea15985ed2a082f513e4efd65754fd9cff7548f03c426d4cfa8573aaf4044ae7"
+    },
+    {
+      "path": "gradle/wrapper/gradle-wrapper.jar",
+      "scope": "gradle",
+      "sizeBytes": 46175,
+      "mtimeIso": "2026-12-11T16:55:25.775Z",
+      "sha256": "b3a875ddc1f044746e1b1a55f645584505f4a10438c1afea9f15e92a7c42ec13"
+    },
+    {
+      "path": "gradle/wrapper/gradle-wrapper.properties",
+      "scope": "gradle",
+      "sizeBytes": 252,
+      "mtimeIso": "2026-12-11T16:55:25.684Z",
+      "sha256": "a180163249c7252412ddaee1c7adcf59f6494b1183136f690fbd9a3b8aaed00e"
+    },
+    {
+      "path": "gradle.properties",
+      "scope": "(root)",
+      "sizeBytes": 136,
+      "mtimeIso": "2026-12-11T16:55:25.710Z",
+      "sha256": "678c35a27eeda302d6a960484179d118d08fb1edf05c1b40745bc7aed6e88f03"
+    },
+    {
+      "path": "gradlew",
+      "scope": "(root)",
+      "sizeBytes": 8618,
+      "mtimeIso": "2026-12-11T16:55:25.695Z",
+      "sha256": "fb68debc1b1acf8ec55dc0d5e5495e1dedd0bd6b61f304bee61613eeb2bd9b92"
+    },
+    {
+      "path": "metadata.json",
+      "scope": "(root)",
+      "sizeBytes": 326,
+      "mtimeIso": "2026-12-11T16:55:25.845Z",
+      "sha256": "815bbfcceb052c7606399fde998d456b28bb29e466ef57aa17df8a62a0b40571"
+    },
+    {
+      "path": "public/assets/aistudio/_____________________MIZAN__________________________________6b15300a.md",
+      "scope": "public",
+      "sizeBytes": 57438,
+      "mtimeIso": "2026-12-11T16:55:25.729Z",
+      "sha256": "6b15300a848baefc73d84265341d7e9b8a04a05aedd579c212b22e27b626b9ae"
+    },
+    {
+      "path": "public/assets/aistudio/_________________MIZAN__________________________b0e98054.md",
+      "scope": "public",
+      "sizeBytes": 78591,
+      "mtimeIso": "2026-12-11T16:55:25.818Z",
+      "sha256": "b0e98054bfa973e32db1234862eeda89d35d7a87c9efbbe314d034874435ea7d"
+    },
+    {
+      "path": "public/assets/aistudio/MIZAN_GOOGLE_ONLY_MASTER_REFERENCE_v1.0.0_DRAFT_a0a9e85a.md",
+      "scope": "public",
+      "sizeBytes": 128221,
+      "mtimeIso": "2026-12-11T19:57:58.791Z",
+      "sha256": "a0a9e85a224c1e8c61ea2006f0ef80cdff94f3e1009bbd0db8227a5476a8cedc"
+    },
+    {
+      "path": "public/assets/aistudio/MIZAN_GOOGLE_ONLY_MASTER_REFERENCE_v1.0.1_DRAFT_a4a5f051.md",
+      "scope": "public",
+      "sizeBytes": 143481,
+      "mtimeIso": "2026-12-11T19:57:58.791Z",
+      "sha256": "a4a5f0514a6a3c7377541f0cc8b292b976fc04457250d531bbc4fe78e6ad7ab2"
+    },
+    {
+      "path": "public/assets/aistudio/MIZAN_GOOGLE_ONLY_MASTER_REFERENCE-1_db98a23c.md",
+      "scope": "public",
+      "sizeBytes": 24455,
+      "mtimeIso": "2026-12-11T19:57:58.791Z",
+      "sha256": "db98a23cfffcd6580fb096be4766b54e5967df15a90e3b9a13e73b1b84124f6c"
+    },
+    {
+      "path": "public/assets/aistudio/MIZAN_Unified_ReadOnly_Audit_and_Architecture_Prompt_c2925bbe.md",
+      "scope": "public",
+      "sizeBytes": 92874,
+      "mtimeIso": "2026-12-11T16:55:25.727Z",
+      "sha256": "c2925bbe4aaf26cab91d8e3c273dd2bc2b3d90243591c68d926dff77a9e90d19"
+    },
+    {
+      "path": "README.md",
+      "scope": "(root)",
+      "sizeBytes": 3316,
+      "mtimeIso": "2026-12-11T16:55:25.794Z",
+      "sha256": "51516a166920f36dc6612b140393258ccef4cf98a641734ae5b2332a2485e0cf"
+    },
+    {
+      "path": "settings.gradle.kts",
+      "scope": "(root)",
+      "sizeBytes": 529,
+      "mtimeIso": "2026-12-11T16:55:25.753Z",
+      "sha256": "0cce2983c7aef9e1dce2db42602a5fa3e492634023d0555b8c87197e1378674f"
+    }
+  ]
+}

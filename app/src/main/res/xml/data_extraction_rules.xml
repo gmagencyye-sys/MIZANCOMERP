@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<data-extraction-rules>
+    <cloud-backup>
+        <include domain="database" path="mizan_erp_v3.db" />
+        <include domain="file" path="datastore/mizan_settings.preferences_pb" />
+        <exclude domain="cache" path="." />
+    </cloud-backup>
+    <device-transfer>
+        <include domain="database" path="mizan_erp_v3.db" />
+        <include domain="file" path="datastore/mizan_settings.preferences_pb" />
+        <exclude domain="cache" path="." />
+    </device-transfer>
+</data-extraction-rules>

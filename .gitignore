@@ -1,0 +1,46 @@
+# Gradle & Android Build Outputs
+.gradle/
+.kotlin/
+.build-outputs/
+build/
+app/build/
+app/release/
+*.apk
+*.ap_
+*.aab
+*.dex
+*.class
+
+# Local Environment & IDE
+local.properties
+.idea/
+*.iml
+.cxx/
+.externalNativeBuild/
+captures/
+.navigation/
+.DS_Store
+Thumbs.db
+
+# Keystores (keep debug.keystore.base64 tracked for build compatibility)
+*.jks
+*.keystore
+!debug.keystore.base64
+
+# Firebase Local Emulator & Logs
+.firebase/
+firebase-debug.log
+firebase-debug.*.log
+firestore-debug.log
+ui-debug.log
+
+# Firebase google-services.json files must NEVER be committed (debug copy is materialized ephemerally by Gradle from the synthetic template)
+app/google-services.json
+app/src/release/google-services.json
+app/src/debug/google-services.json
+!app/src/debug/mizan-ci-firebase-debug.template.json
+
+# Firestore Rules Test Runner dependencies
+tools/firestore-rules/node_modules/
+
+

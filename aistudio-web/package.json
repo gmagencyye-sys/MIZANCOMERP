@@ -1,0 +1,19 @@
+{
+  "name": "mizan-erp-aistudio-web",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Isolated MIZAN ERP Web & Backend Workspace (ADR-023 Online-Only PWA + Unified Node.js Core)",
+  "scripts": {
+    "dev": "sh -c 'if [ ! -x web-app/node_modules/.bin/vite ]; then npm --prefix web-app ci --include=dev; fi && exec npm --prefix web-app run dev'",
+    "start": "node web-app/scripts/serve-dist.mjs",
+    "build": "sh -c 'if [ ! -x web-app/node_modules/.bin/vite ]; then npm --prefix web-app ci --include=dev; fi && exec npm --prefix web-app run build'",
+    "typecheck": "npm --prefix web-app run typecheck",
+    "test": "npm --prefix web-app run test",
+    "backend:typecheck": "npm --prefix backend-core run typecheck",
+    "backend:build": "npm --prefix backend-core run build",
+    "backend:sql-audit": "npm --prefix backend-core run sql:audit",
+    "backend:test": "npm --prefix backend-core test",
+    "backend:test-pg": "npm --prefix backend-core run test:pg",
+    "e2e:o2c": "node e2e/o2c-browser-e2e.mjs"
+  }
+}

@@ -1,0 +1,315 @@
+{
+  "entities": {
+    "CloudUserProfile": {
+      "title": "CloudUserProfile",
+      "description": "Authenticated user profile linking a Google UID to their active Mizan workspace.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "displayName": { "type": "string" },
+        "email": { "type": "string" },
+        "activeWorkspaceId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "email", "activeWorkspaceId", "createdAt", "updatedAt"]
+    },
+    "CloudWorkspace": {
+      "title": "CloudWorkspace",
+      "description": "Multi-tenant business workspace root holding company settings and authorized memberUids.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string" },
+        "companyLocalId": { "type": "string" },
+        "legalNameAr": { "type": "string" },
+        "legalNameEn": { "type": "string" },
+        "baseCurrencyCode": { "type": "string" },
+        "businessSize": { "type": "string" },
+        "enabledModulesCsv": { "type": "string" },
+        "country": { "type": "string" },
+        "taxNumber": { "type": "string" },
+        "memberUids": { "type": "array", "items": { "type": "string" } },
+        "lastJoinedInviteCode": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "companyLocalId", "legalNameAr", "baseCurrencyCode", "businessSize", "memberUids", "createdAt", "updatedAt"]
+    },
+    "CloudWorkspaceMember": {
+      "title": "CloudWorkspaceMember",
+      "description": "Per-workspace employee role, branch assignment, and active status.",
+      "type": "object",
+      "properties": {
+        "workspaceId": { "type": "string" },
+        "uid": { "type": "string" },
+        "displayNameAr": { "type": "string" },
+        "email": { "type": "string" },
+        "role": { "type": "string" },
+        "branchId": { "type": "string" },
+        "inviteCode": { "type": "string" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["workspaceId", "uid", "displayNameAr", "role", "active", "createdAt", "updatedAt"]
+    },
+    "CloudJournalEntry": {
+      "title": "CloudJournalEntry",
+      "description": "Append-only posted double-entry journal entry with embedded balanced posting lines.",
+      "type": "object",
+      "properties": {
+        "workspaceId": { "type": "string" },
+        "companyId": { "type": "string" },
+        "entryNumber": { "type": "integer" },
+        "displayNumber": { "type": "string" },
+        "entryDate": { "type": "string" },
+        "description": { "type": "string" },
+        "idempotencyKey": { "type": "string" },
+        "requestHash": { "type": "string" },
+        "reversalOfId": { "type": "string" },
+        "branchId": { "type": "string" },
+        "createdByUid": { "type": "string" },
+        "lines": { "type": "array", "items": { "type": "object" } },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["workspaceId", "companyId", "entryNumber", "entryDate", "description", "idempotencyKey", "createdByUid", "lines", "createdAt"]
+    },
+    "CloudInvoice": {
+      "title": "CloudInvoice",
+      "description": "Commercial sales or purchase invoice mirrored for multi-phone access.",
+      "type": "object",
+      "properties": {
+        "workspaceId": { "type": "string" },
+        "companyId": { "type": "string" },
+        "invoiceType": { "type": "string" },
+        "invoiceNumber": { "type": "string" },
+        "partyId": { "type": "string" },
+        "issueDate": { "type": "string" },
+        "dueDate": { "type": "string" },
+        "currencyCode": { "type": "string" },
+        "subtotalMinor": { "type": "integer" },
+        "taxMinor": { "type": "integer" },
+        "totalMinor": { "type": "integer" },
+        "paidMinor": { "type": "integer" },
+        "status": { "type": "string" },
+        "branchId": { "type": "string" },
+        "idempotencyKey": { "type": "string" },
+        "requestHash": { "type": "string" },
+        "createdByUid": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["workspaceId", "companyId", "invoiceType", "invoiceNumber", "currencyCode", "totalMinor", "status", "idempotencyKey", "createdByUid", "createdAt", "updatedAt"]
+    },
+    "CloudBranch": {
+      "title": "CloudBranch",
+      "description": "Branch definition within a workspace for multi-branch operations.",
+      "type": "object",
+      "properties": {
+        "workspaceId": { "type": "string" },
+        "companyId": { "type": "string" },
+        "code": { "type": "string" },
+        "nameAr": { "type": "string" },
+        "nameEn": { "type": "string" },
+        "city": { "type": "string" },
+        "phone": { "type": "string" },
+        "managerName": { "type": "string" },
+        "mainBranch": { "type": "boolean" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["workspaceId", "companyId", "code", "nameAr", "active", "createdAt", "updatedAt"]
+    },
+    "CloudInviteCode": {
+      "title": "CloudInviteCode",
+      "description": "Single-use 6-character invite code allowing an employee to join a workspace on their phone.",
+      "type": "object",
+      "properties": {
+        "inviteCode": { "type": "string" },
+        "workspaceId": { "type": "string" },
+        "companyLocalId": { "type": "string" },
+        "companyNameAr": { "type": "string" },
+        "baseCurrencyCode": { "type": "string" },
+        "employeeNameAr": { "type": "string" },
+        "role": { "type": "string" },
+        "branchId": { "type": "string" },
+        "ownerUid": { "type": "string" },
+        "status": { "type": "string" },
+        "claimedByUid": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["inviteCode", "workspaceId", "companyNameAr", "employeeNameAr", "role", "ownerUid", "status", "createdAt", "updatedAt"]
+    },
+    "CloudSubscription": {
+      "title": "CloudSubscription",
+      "description": "Server/admin-managed commercial subscription state for a workspace (read-only for clients).",
+      "type": "object",
+      "properties": {
+        "planTier": { "type": "string" },
+        "expiryDateIso": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["planTier", "expiryDateIso", "updatedAt"]
+    },
+    "CloudQuotaUsage": {
+      "title": "CloudQuotaUsage",
+      "description": "Monotonically increasing monthly Freemium quota counters per workspace.",
+      "type": "object",
+      "properties": {
+        "periodKey": { "type": "string" },
+        "opsUsed": { "type": "integer" },
+        "pdfUsed": { "type": "integer" },
+        "aiScansUsed": { "type": "integer" },
+        "aiAdvisorUsed": { "type": "integer" },
+        "bonusOpsFromAds": { "type": "integer" },
+        "bonusPdfFromAds": { "type": "integer" },
+        "bonusCatalogFromAds": { "type": "integer" },
+        "bonusRentalContractsFromAds": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["periodKey", "opsUsed", "pdfUsed", "aiScansUsed", "updatedAt"]
+    },
+    "CloudRentalAsset": {
+      "title": "CloudRentalAsset",
+      "description": "Leasable fleet or equipment asset registered in a workspace (vehicles, heavy machinery, real estate).",
+      "type": "object",
+      "properties": {
+        "workspaceId": { "type": "string" },
+        "companyId": { "type": "string" },
+        "code": { "type": "string" },
+        "nameAr": { "type": "string" },
+        "category": { "type": "string" },
+        "status": { "type": "string" },
+        "acquisitionCostMinor": { "type": "integer" },
+        "currencyCode": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["workspaceId", "companyId", "code", "nameAr", "status", "currencyCode", "createdAt", "updatedAt"]
+    },
+    "CloudRentalContract": {
+      "title": "CloudRentalContract",
+      "description": "Operating Rental or Lease-to-Own contract linked to a leasable asset and tenant.",
+      "type": "object",
+      "properties": {
+        "workspaceId": { "type": "string" },
+        "companyId": { "type": "string" },
+        "contractNumber": { "type": "string" },
+        "contractType": { "type": "string" },
+        "assetId": { "type": "string" },
+        "tenantPartyId": { "type": "string" },
+        "status": { "type": "string" },
+        "totalContractMinor": { "type": "integer" },
+        "currencyCode": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["workspaceId", "companyId", "contractNumber", "contractType", "assetId", "status", "currencyCode", "createdAt", "updatedAt"]
+    },
+    "CloudRentalInstallment": {
+      "title": "CloudRentalInstallment",
+      "description": "Scheduled rent or lease-to-own installment under a rental contract.",
+      "type": "object",
+      "properties": {
+        "workspaceId": { "type": "string" },
+        "contractId": { "type": "string" },
+        "sequenceNo": { "type": "integer" },
+        "dueDate": { "type": "string" },
+        "totalDueMinor": { "type": "integer" },
+        "paidMinor": { "type": "integer" },
+        "status": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["workspaceId", "contractId", "sequenceNo", "dueDate", "totalDueMinor", "status", "updatedAt"]
+    },
+    "CloudRentalMaintenanceLog": {
+      "title": "CloudRentalMaintenanceLog",
+      "description": "Append-only maintenance expense log for a leasable asset linked to GL 5250.",
+      "type": "object",
+      "properties": {
+        "workspaceId": { "type": "string" },
+        "assetId": { "type": "string" },
+        "category": { "type": "string" },
+        "costMinor": { "type": "integer" },
+        "currencyCode": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["workspaceId", "assetId", "category", "costMinor", "currencyCode", "createdAt"]
+    },
+    "BetaFeedback": {
+      "title": "BetaFeedback",
+      "description": "Create-only in-app user feedback & bug report submitted by authenticated Google users.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "category": { "type": "string" },
+        "message": { "type": "string" },
+        "appVersion": { "type": "string" },
+        "uiMode": { "type": "string" },
+        "screenName": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "category", "message", "appVersion", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/CloudUserProfile" },
+      "description": "User profile scoped strictly to owner UID."
+    },
+    "/workspaces/{workspaceId}": {
+      "schema": { "$ref": "#/entities/CloudWorkspace" },
+      "description": "Multi-tenant business workspace accessible only to ownerUid and memberUids."
+    },
+    "/workspaces/{workspaceId}/members/{memberUid}": {
+      "schema": { "$ref": "#/entities/CloudWorkspaceMember" },
+      "description": "Workspace team member permissions and active flag."
+    },
+    "/workspaces/{workspaceId}/branches/{branchId}": {
+      "schema": { "$ref": "#/entities/CloudBranch" },
+      "description": "Branches belonging to the workspace."
+    },
+    "/workspaces/{workspaceId}/journalEntries/{entryId}": {
+      "schema": { "$ref": "#/entities/CloudJournalEntry" },
+      "description": "Strictly append-only posted journal entries with embedded balanced lines (update/delete forbidden)."
+    },
+    "/workspaces/{workspaceId}/invoices/{invoiceId}": {
+      "schema": { "$ref": "#/entities/CloudInvoice" },
+      "description": "Invoices synced across devices in a workspace."
+    },
+    "/workspaces/{workspaceId}/subscription/{docId}": {
+      "schema": { "$ref": "#/entities/CloudSubscription" },
+      "description": "Server-managed subscription tier and expiry (read-only for workspace members; client writes denied)."
+    },
+    "/workspaces/{workspaceId}/quotaUsage/{periodKey}": {
+      "schema": { "$ref": "#/entities/CloudQuotaUsage" },
+      "description": "Monotonic monthly Freemium quota usage counters (deletes and decrements denied)."
+    },
+    "/workspaces/{workspaceId}/rentalAssets/{assetId}": {
+      "schema": { "$ref": "#/entities/CloudRentalAsset" },
+      "description": "Leasable assets for Operating Rental and Lease-to-Own."
+    },
+    "/workspaces/{workspaceId}/rentalContracts/{contractId}": {
+      "schema": { "$ref": "#/entities/CloudRentalContract" },
+      "description": "Operating Rental and Lease-to-Own contracts."
+    },
+    "/workspaces/{workspaceId}/rentalInstallments/{installmentId}": {
+      "schema": { "$ref": "#/entities/CloudRentalInstallment" },
+      "description": "Scheduled rent and lease-to-own installments."
+    },
+    "/workspaces/{workspaceId}/rentalMaintenanceLogs/{logId}": {
+      "schema": { "$ref": "#/entities/CloudRentalMaintenanceLog" },
+      "description": "Append-only maintenance logs linked to asset profitability."
+    },
+    "/invites/{inviteCode}": {
+      "schema": { "$ref": "#/entities/CloudInviteCode" },
+      "description": "Single-use 6-character employee invite codes."
+    },
+    "/beta_feedback/{feedbackId}": {
+      "schema": { "$ref": "#/entities/BetaFeedback" },
+      "description": "Create-only authenticated user feedback records (read/update/delete denied for clients)."
+    }
+  }
+}

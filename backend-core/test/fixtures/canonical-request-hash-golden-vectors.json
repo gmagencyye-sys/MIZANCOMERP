@@ -1,0 +1,125 @@
+{
+  "version": 1,
+  "description": "MIZAN ERP Canonical Request Hash v1 Golden Vectors (shared across Backend, Web, Android)",
+  "vectors": [
+    {
+      "id": "V01_key_order_invariance_sales_invoice",
+      "method": "POST",
+      "path": "/api/v1/entities/11111111-1111-4111-8111-111111111111/sales-invoices",
+      "accounting_entity_id": "11111111-1111-4111-8111-111111111111",
+      "expected_version": null,
+      "payload": {
+        "currency_code": "SAR",
+        "due_date": "2026-03-31",
+        "exchange_rate": "1.000000",
+        "fiscal_period_id": "33333333-3333-4333-8333-333333333333",
+        "issue_date": "2026-03-01",
+        "lines": [
+          {
+            "description": "Solar Inverter 5kW",
+            "quantity_scaled": "250",
+            "tax_rate_bps": 1500,
+            "unit_price_minor": "120000",
+            "unit_scale": 2
+          }
+        ],
+        "party_id": "44444444-4444-4444-8444-444444444444"
+      },
+      "expected_canonical_json": "{\"accounting_entity_id\":\"11111111-1111-4111-8111-111111111111\",\"expected_version\":null,\"method\":\"POST\",\"path\":\"/api/v1/entities/11111111-1111-4111-8111-111111111111/sales-invoices\",\"payload\":{\"currency_code\":\"SAR\",\"due_date\":\"2026-03-31\",\"exchange_rate\":\"1.000000\",\"fiscal_period_id\":\"33333333-3333-4333-8333-333333333333\",\"issue_date\":\"2026-03-01\",\"lines\":[{\"description\":\"Solar Inverter 5kW\",\"quantity_scaled\":\"250\",\"tax_rate_bps\":1500,\"unit_price_minor\":\"120000\",\"unit_scale\":2}],\"party_id\":\"44444444-4444-4444-8444-444444444444\"},\"v\":1}",
+      "expected_sha256": "9c65f6d6a62a629d3001bb433b8b292c7d03f9389e7b92cec8da567ddbde9ef0"
+    },
+    {
+      "id": "V02_unicode_nfc_arabic_and_latin",
+      "method": "POST",
+      "path": "/api/v1/entities/11111111-1111-4111-8111-111111111111/customers",
+      "accounting_entity_id": "11111111-1111-4111-8111-111111111111",
+      "expected_version": null,
+      "payload": {
+        "code": "CUST-001",
+        "display_name": "Cafe\u0301 \u0627\u0653\u0644\u0629 \u0627\u0644\u0645\u064a\u0632\u0627\u0646",
+        "notes": "Re\u0301sume\u0301"
+      },
+      "expected_canonical_json": "{\"accounting_entity_id\":\"11111111-1111-4111-8111-111111111111\",\"expected_version\":null,\"method\":\"POST\",\"path\":\"/api/v1/entities/11111111-1111-4111-8111-111111111111/customers\",\"payload\":{\"code\":\"CUST-001\",\"display_name\":\"Caf\u00e9 \u0622\u0644\u0629 \u0627\u0644\u0645\u064a\u0632\u0627\u0646\",\"notes\":\"R\u00e9sum\u00e9\"},\"v\":1}",
+      "expected_sha256": "4858389d5ba0e90dae6647ea158e25684bbdf1cd6017a6050b0a79f112c0ce36"
+    },
+    {
+      "id": "V03_array_order_ab",
+      "method": "POST",
+      "path": "/api/v1/entities/11111111-1111-4111-8111-111111111111/allocations",
+      "accounting_entity_id": "11111111-1111-4111-8111-111111111111",
+      "expected_version": null,
+      "payload": {
+        "cash_receipt_id": "55555555-5555-4555-8555-555555555555",
+        "allocations": [
+          {
+            "sales_invoice_id": "66666666-6666-4666-8666-666666666661",
+            "allocated_minor": "5000"
+          },
+          {
+            "sales_invoice_id": "66666666-6666-4666-8666-666666666662",
+            "allocated_minor": "3000"
+          }
+        ]
+      },
+      "expected_canonical_json": "{\"accounting_entity_id\":\"11111111-1111-4111-8111-111111111111\",\"expected_version\":null,\"method\":\"POST\",\"path\":\"/api/v1/entities/11111111-1111-4111-8111-111111111111/allocations\",\"payload\":{\"allocations\":[{\"allocated_minor\":\"5000\",\"sales_invoice_id\":\"66666666-6666-4666-8666-666666666661\"},{\"allocated_minor\":\"3000\",\"sales_invoice_id\":\"66666666-6666-4666-8666-666666666662\"}],\"cash_receipt_id\":\"55555555-5555-4555-8555-555555555555\"},\"v\":1}",
+      "expected_sha256": "d03d66c245e537bf6f15568199e5f0daba1c29588e4153e5a8f4ea3eef4c2d2b"
+    },
+    {
+      "id": "V04_array_order_ba_differs",
+      "method": "POST",
+      "path": "/api/v1/entities/11111111-1111-4111-8111-111111111111/allocations",
+      "accounting_entity_id": "11111111-1111-4111-8111-111111111111",
+      "expected_version": null,
+      "payload": {
+        "cash_receipt_id": "55555555-5555-4555-8555-555555555555",
+        "allocations": [
+          {
+            "sales_invoice_id": "66666666-6666-4666-8666-666666666662",
+            "allocated_minor": "3000"
+          },
+          {
+            "sales_invoice_id": "66666666-6666-4666-8666-666666666661",
+            "allocated_minor": "5000"
+          }
+        ]
+      },
+      "expected_canonical_json": "{\"accounting_entity_id\":\"11111111-1111-4111-8111-111111111111\",\"expected_version\":null,\"method\":\"POST\",\"path\":\"/api/v1/entities/11111111-1111-4111-8111-111111111111/allocations\",\"payload\":{\"allocations\":[{\"allocated_minor\":\"3000\",\"sales_invoice_id\":\"66666666-6666-4666-8666-666666666662\"},{\"allocated_minor\":\"5000\",\"sales_invoice_id\":\"66666666-6666-4666-8666-666666666661\"}],\"cash_receipt_id\":\"55555555-5555-4555-8555-555555555555\"},\"v\":1}",
+      "expected_sha256": "b33242794b3e7d7d590df9fe3a529e6eaaf172f8cd6a4ddb94f19354051887a0"
+    },
+    {
+      "id": "V05_huge_bigint_minor_string_and_expected_version",
+      "method": "PATCH",
+      "path": "/api/v1/entities/11111111-1111-4111-8111-111111111111/sales-invoices/77777777-7777-4777-8777-777777777777",
+      "accounting_entity_id": "11111111-1111-4111-8111-111111111111",
+      "expected_version": 3,
+      "payload": {
+        "notes": null,
+        "lines": [
+          {
+            "description": "Enterprise Grid Storage",
+            "quantity_scaled": "1000000",
+            "tax_rate_bps": 0,
+            "unit_price_minor": "9223372036854775807",
+            "unit_scale": 6
+          }
+        ]
+      },
+      "expected_canonical_json": "{\"accounting_entity_id\":\"11111111-1111-4111-8111-111111111111\",\"expected_version\":3,\"method\":\"PATCH\",\"path\":\"/api/v1/entities/11111111-1111-4111-8111-111111111111/sales-invoices/77777777-7777-4777-8777-777777777777\",\"payload\":{\"lines\":[{\"description\":\"Enterprise Grid Storage\",\"quantity_scaled\":\"1000000\",\"tax_rate_bps\":0,\"unit_price_minor\":\"9223372036854775807\",\"unit_scale\":6}],\"notes\":null},\"v\":1}",
+      "expected_sha256": "9d399d25122609e2c9556a12b968a0338c8c1e58379e676e9bbd2663aeba881e"
+    },
+    {
+      "id": "V06_different_entity_same_payload",
+      "method": "POST",
+      "path": "/api/v1/entities/22222222-2222-4222-8222-222222222222/customers",
+      "accounting_entity_id": "22222222-2222-4222-8222-222222222222",
+      "expected_version": null,
+      "payload": {
+        "code": "CUST-001",
+        "display_name": "Caf\u00e9 \u0622\u0644\u0629 \u0627\u0644\u0645\u064a\u0632\u0627\u0646",
+        "notes": "R\u00e9sum\u00e9"
+      },
+      "expected_canonical_json": "{\"accounting_entity_id\":\"22222222-2222-4222-8222-222222222222\",\"expected_version\":null,\"method\":\"POST\",\"path\":\"/api/v1/entities/22222222-2222-4222-8222-222222222222/customers\",\"payload\":{\"code\":\"CUST-001\",\"display_name\":\"Caf\u00e9 \u0622\u0644\u0629 \u0627\u0644\u0645\u064a\u0632\u0627\u0646\",\"notes\":\"R\u00e9sum\u00e9\"},\"v\":1}",
+      "expected_sha256": "8c3679646d6c8cd09783208ca25ba81353260a0ccc34aca6ad3ba0da688ed315"
+    }
+  ]
+}

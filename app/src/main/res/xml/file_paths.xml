@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <cache-path name="exports" path="exports/" />
+    <cache-path name="backups" path="backups/" />
+    <cache-path name="camera_captures" path="camera_captures/" />
+    <files-path name="mizan_attachments" path="mizan_attachments/" />
+    <files-path name="mizan_media" path="mizan_media/" />
+</paths>

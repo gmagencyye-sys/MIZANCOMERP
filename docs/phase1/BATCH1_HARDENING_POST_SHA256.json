@@ -1,0 +1,191 @@
+{
+  "generatedAtUtc": "2026-12-11T23:45:25.952Z",
+  "scope": "Phase 1 - Batch 1 Final Hardening & Verification (Warehouses CRUD)",
+  "excludedFromSnapshot": [
+    ".git/",
+    ".gradle/",
+    "app/build/",
+    "build/",
+    ".build-outputs/",
+    ".env",
+    "docs/phase1/BATCH1_HARDENING_POST_SHA256.json"
+  ],
+  "phase0BaselineImmutability": {
+    "docs/baseline/BASELINE_SHA256.json": "7c3f67b4c021bc179ae52ffab8d73fe7aa3e89ba5b17b37b7a43d8b14aec82f0",
+    "docs/baseline/PHASE0_BASELINE_REPORT.md": "9dee9a88c23ac0dadf46c2e6e371a591f5a11d44b7427726caeb12b3a48bb5d9"
+  },
+  "roomSchemaV8": {
+    "path": "app/schemas/com.example.data.local.MizanDatabase/8.json",
+    "version": 8,
+    "tableCount": 63,
+    "identityHash": "a1d6dc6388c58bf16c170de1c4e3c6c3",
+    "sha256": "c86a20fe1e0209d3de5582fa7a97c21136b11fbd731f81b393d4e3737f8dba2d"
+  },
+  "summary": {
+    "totalTrackedFiles": 218,
+    "modifiedCount": 16,
+    "addedCount": 12,
+    "deletedCount": 0
+  },
+  "modifiedSinceBaseline": [
+    {
+      "path": "app/build.gradle.kts",
+      "sizeBytes": 4321,
+      "baselineSha256": "293db63ef96c41b8a4fba70b1c9ec79d1870c6f15d8b013615d60424c16176e7",
+      "sha256": "c948717253fbef3fb0b68583764503adca9749e5704a7e27c9a538f2a76a3987"
+    },
+    {
+      "path": "app/src/main/java/com/example/data/local/dao/CommercialDao.kt",
+      "sizeBytes": 13195,
+      "baselineSha256": "7be466ba32093098de7df8a3f7245693b3a8c35e07fc046954b3b4d34ad1da49",
+      "sha256": "3c81d439760048a4b7f907f132da1703d4ff6751c31fc99b76be3c9986e8d8a2"
+    },
+    {
+      "path": "app/src/main/java/com/example/data/repository/BranchAndRecurringRepository.kt",
+      "sizeBytes": 14003,
+      "baselineSha256": "bb6300bce7bf4426181d347ed8396dabdf90842af153fe8eb042e6f72ffc0a94",
+      "sha256": "c14679f37868bd101274eb9cecf8a3223b68e573e13b6bed9a81d48cb884702f"
+    },
+    {
+      "path": "app/src/main/java/com/example/data/repository/CommercialRepository.kt",
+      "sizeBytes": 103446,
+      "baselineSha256": "d3dbb6a86ffdc3a0821c5a301f4ca8d349cb8ad1987a27772387f1583446218f",
+      "sha256": "4bf67d7862291b8ed6317d6360ae8ea3f6ec8838ff954321c2341ee9592e60c4"
+    },
+    {
+      "path": "app/src/main/java/com/example/data/repository/ImportStagingRepository.kt",
+      "sizeBytes": 21475,
+      "baselineSha256": "545e7ac71b056b1e9d8434906066ee895f41f696ff8136e7f6ca4a03866109e2",
+      "sha256": "af683946b5d2a29e9b0189443e1336f4cd57d60d576a107850407967cead6b02"
+    },
+    {
+      "path": "app/src/main/java/com/example/data/repository/InventoryAndGovernanceRepository.kt",
+      "sizeBytes": 45090,
+      "baselineSha256": "d9658435f99f57303e5f8128e1c2756a419cbb40c88013166bb7b66fb3788135",
+      "sha256": "2bf883db6d26f51b1c172f57d589e491cbdd1a21fdd2949848aca84426649845"
+    },
+    {
+      "path": "app/src/main/java/com/example/data/repository/PosAndTradeRepository.kt",
+      "sizeBytes": 36791,
+      "baselineSha256": "aafd059575c9ae29fce681ae180de6d147c0d9b942ed46b9a84d0d0181ce5ed2",
+      "sha256": "13fcbe059dfc8fde8a4628941e666cf69f059844fe19de5cf45aace3f8badaf6"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/screens/AiInvoiceScannerSheet.kt",
+      "sizeBytes": 24108,
+      "baselineSha256": "462b090f1943715628c59ddf94e1a0b458bf5ecef941cd17592a1219c34a04f4",
+      "sha256": "ba4e3c0873fe3488d423648cf0b9b43b648c4ab7305738435a431bf6d92a0a1b"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/screens/CommercialInvoiceEditorSheet.kt",
+      "sizeBytes": 44630,
+      "baselineSha256": "27e86a86c35d2854300d65f552c037afb64095ba634756f4d4d57f2433c61420",
+      "sha256": "c14537f741aa80969f94fb87a2102d1e07a039c96e63083ab4420639bb53b4a8"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/screens/CommercialScreen.kt",
+      "sizeBytes": 78288,
+      "baselineSha256": "70e8580e5f8ce386763a28243f682ec3b598a3aa866184464aaf2dee4544900b",
+      "sha256": "7abde2d44f64d99095f01da523dcdf0800e900474099dc862f398edbaebaec38"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/screens/InventoryEnrichmentSheets.kt",
+      "sizeBytes": 28609,
+      "baselineSha256": "b6e232e83625405e2a02f62874f09d7e07c9301e8a2a196a8c7315e10980a327",
+      "sha256": "dd2ddb2376f698dd021da8b1e48c83f4aac25b71f2d852827d5cd05340423a54"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/screens/InventoryScreen.kt",
+      "sizeBytes": 51132,
+      "baselineSha256": "f77760714f25c8ccfd1aacf182ecb15572cc4ae999feb8124163fb6a593af74f",
+      "sha256": "671d5777427c241d1a44f62196669894acc6619fc523bb5c3723336d4deba03b"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/screens/PosScreen.kt",
+      "sizeBytes": 44700,
+      "baselineSha256": "d01cebf95ddb4f791aced055c5ed836d231f94da316ebbea57c9850e45b326cb",
+      "sha256": "546dc8f0d83602224ffad3159fc196fc29f6ef86b044af293a13e66882db5ae8"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/viewmodel/InventoryAndGovernanceViewModel.kt",
+      "sizeBytes": 20115,
+      "baselineSha256": "b6f4c9b1abe0253c0be284087f6a7e6ecd696bcfe54b16a9b38bd438b1e7e761",
+      "sha256": "b70b13ede138f9834f40df9282b88e7c9583ea2d7adda500f1df49471c790264"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/viewmodel/MizanErpViewModel.kt",
+      "sizeBytes": 60485,
+      "baselineSha256": "129255f33ffea7df349d17036c66796652a572c40a9e5c0d4e376004afc7c9b0",
+      "sha256": "4c2020dde6703c1ad444969a92e9cd66eae19a11f227c181a0bdae2468fe0857"
+    },
+    {
+      "path": "gradle/libs.versions.toml",
+      "sizeBytes": 5514,
+      "baselineSha256": "ea15985ed2a082f513e4efd65754fd9cff7548f03c426d4cfa8573aaf4044ae7",
+      "sha256": "f506a7bd8980b303ae322d6f6d5b34dc6a555e1674f4257f2ef206e1ea74930e"
+    }
+  ],
+  "addedSinceBaseline": [
+    {
+      "path": "app/src/main/java/com/example/domain/inventory/WarehouseManagementRules.kt",
+      "sizeBytes": 11904,
+      "sha256": "c88f55d3354a7180b7a70322c3e89cd2454f7245cc713d271fbe99c423346d73"
+    },
+    {
+      "path": "app/src/main/java/com/example/ui/screens/WarehouseCrudComponents.kt",
+      "sizeBytes": 40103,
+      "sha256": "7562f0461e83672049cc7a542357bfdb02b57bd68bf27491cad2644b23bacfc1"
+    },
+    {
+      "path": "app/src/test/java/com/example/Phase1Batch1WarehouseCrudTest.kt",
+      "sizeBytes": 18534,
+      "sha256": "696987a32cb0ac4ce4f9bf1b79079cfaa61314d60bfbbcf353edc93076787e17"
+    },
+    {
+      "path": "app/src/test/java/com/example/Phase1Batch1WarehouseRoomIntegrationTest.kt",
+      "sizeBytes": 42646,
+      "sha256": "a12c141fd7df45d300e1994c009707fa6b867235087c53692e76c4ddd6f5977d"
+    },
+    {
+      "path": "app/src/test/java/com/example/Phase1Batch1WarehouseUiRobolectricTest.kt",
+      "sizeBytes": 17328,
+      "sha256": "c208ee0c4f757401f256466983abe3b5ec7605cee37241ad41de67e84b1991bc"
+    },
+    {
+      "path": "docs/baseline/BASELINE_SHA256.json",
+      "sizeBytes": 59571,
+      "sha256": "7c3f67b4c021bc179ae52ffab8d73fe7aa3e89ba5b17b37b7a43d8b14aec82f0"
+    },
+    {
+      "path": "docs/baseline/PHASE0_BASELINE_REPORT.md",
+      "sizeBytes": 8724,
+      "sha256": "9dee9a88c23ac0dadf46c2e6e371a591f5a11d44b7427726caeb12b3a48bb5d9"
+    },
+    {
+      "path": "docs/phase1/BATCH1_HARDENING_REPORT.md",
+      "sizeBytes": 33092,
+      "sha256": "ceb39a1283757977dfc7894454c8d46f565ca530f1ccfaed0bc12cd4faced316"
+    },
+    {
+      "path": "docs/phase1/BATCH1_INDEPENDENT_REVIEW.md",
+      "sizeBytes": 37013,
+      "sha256": "2f31546e7b97382f354505f2d9fa22b5e76a3097bc14b44c81a3c6f26cb2b361"
+    },
+    {
+      "path": "docs/phase1/BATCH1_POST_SHA256.json",
+      "sizeBytes": 3588,
+      "sha256": "3da95eac6be8765902ef1aa8f51e2e6ef6eafaadd563dbf089b31370c93dab04"
+    },
+    {
+      "path": "docs/phase1/BATCH1_PRE_SHA256.json",
+      "sizeBytes": 41607,
+      "sha256": "d22ca4873e8babf32762ea6d5398913b9dc08334109cf99eebd79bdb4d05c0a4"
+    },
+    {
+      "path": "docs/phase1/PHASE1_CHANGE_LOG.md",
+      "sizeBytes": 10698,
+      "sha256": "fcdde399dd012b0ef5a65976c46201a17fce343bfd22fc11ce357a64a69863e0"
+    }
+  ],
+  "deletedSinceBaseline": []
+}
