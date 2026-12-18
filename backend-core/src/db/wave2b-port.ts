@@ -481,6 +481,7 @@ export function createInMemoryWave2bPersistencePort(coreRepo: BackendCoreReposit
       let remaining = reqQty;
       let totalAllocated = 0n;
       let hasExpired = false;
+      let hasNearExpiry = false;
       const allocations: FefoAllocatePreviewOutput["allocations"] = [];
 
       for (const b of candidateBatches) {
@@ -489,11 +490,27 @@ export function createInMemoryWave2bPersistencePort(coreRepo: BackendCoreReposit
         if (available <= 0n) continue;
 
         const isExpired = b.status === "EXPIRED" || Boolean(b.expiryDate && b.expiryDate < asOf);
+        let isNearExpiry = false;
+        if (!isExpired && b.expiryDate && b.expiryDate >= asOf) {
+          const diffMs = new Date(b.expiryDate).getTime() - new Date(asOf).getTime();
+          const diffDays = diffMs / (1000 * 60 * 60 * 24);
+          if (diffDays <= 30) {
+            isNearExpiry = true;
+          }
+        }
         if (isExpired) hasExpired = true;
+        if (isNearExpiry) hasNearExpiry = true;
 
         const alloc = available >= remaining ? remaining : available;
         remaining -= alloc;
         totalAllocated += alloc;
+
+        let warning: string | null = null;
+        if (isExpired) {
+          warning = `Batch ${b.lotNumber} expired on ${b.expiryDate ?? asOf}`;
+        } else if (isNearExpiry) {
+          warning = `Batch ${b.lotNumber} is near expiry (expires on ${b.expiryDate})`;
+        }
 
         allocations.push({
           batch_id: b.id,
@@ -504,7 +521,8 @@ export function createInMemoryWave2bPersistencePort(coreRepo: BackendCoreReposit
           available_quantity_scaled: available.toString(),
           allocated_quantity_scaled: alloc.toString(),
           is_expired: isExpired,
-          warning: isExpired ? `Batch ${b.lotNumber} expired on ${b.expiryDate ?? asOf}` : null,
+          is_expiring_soon: isNearExpiry,
+          warning,
         });
       }
 
@@ -519,11 +537,14 @@ export function createInMemoryWave2bPersistencePort(coreRepo: BackendCoreReposit
         allocations,
         expiry_policy: expiryPolicy,
         has_expired_batches: hasExpired,
+        has_near_expiry_batches: hasNearExpiry,
         blocked,
         message: blocked
           ? "Allocation blocked by expiry policy: expired batches cannot be issued."
           : hasExpired
-          ? "Allocation includes expired batches per WARN/ALLOW policy."
+          ? `Allocation includes expired batches per ${expiryPolicy} policy.`
+          : hasNearExpiry
+          ? `Allocation includes batches near expiry per ${expiryPolicy} policy.`
           : "FEFO allocation preview computed successfully.",
       };
     },

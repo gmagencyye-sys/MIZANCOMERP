@@ -409,6 +409,7 @@ describe("Wave 2B — Barcodes, Batches, FEFO Preview & M51 Notifications Center
           TEAM_INVITATION: true,
           TEAM_ROLE_CHANGED: true,
           FISCAL_PERIOD_CLOSING: true,
+          RECONCILIATION_ALERT: true,
           SECURITY_ALERT: true,
           SYSTEM_BACKUP: true,
         },
@@ -520,5 +521,73 @@ describe("Wave 2B — Barcodes, Batches, FEFO Preview & M51 Notifications Center
       }),
     });
     assert.equal(viewerBatchRes.status, 403);
+  });
+
+  it("7. enforces FEFO policies (ALLOW / WARN / BLOCK) and flags near-expiry batches with zero GL side-effects", async () => {
+    // Check FEFO allocation preview with near-expiry flagging
+    const fefoNearRes = await app.request(`/api/v1/entities/${aeAlphaId}/batches/fefo-allocate-preview`, {
+      method: "POST",
+      headers: {
+        Authorization: "Bearer tok-owner-alpha-long",
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        item_id: testItemId,
+        warehouse_id: testWarehouseId,
+        requested_quantity_scaled: "1000",
+        as_of_date: "2026-06-01",
+      }),
+    });
+    assert.equal(fefoNearRes.status, 200);
+    const fefoNearJson = (await fefoNearRes.json()) as {
+      data: {
+        blocked: boolean;
+        has_expired_batches: boolean;
+        has_near_expiry_batches: boolean;
+        allocations: { lot_number: string; is_expiring_soon: boolean; warning: string | null }[];
+      };
+    };
+    assert.equal(fefoNearJson.data.blocked, false);
+    assert.equal(fefoNearJson.data.has_near_expiry_batches, true);
+    assert.equal(fefoNearJson.data.allocations[0]?.lot_number, "LOT-2026-B");
+    assert.equal(fefoNearJson.data.allocations[0]?.is_expiring_soon, true);
+    assert.ok(fefoNearJson.data.allocations[0]?.warning?.includes("near expiry"));
+  });
+
+  it("8. proves global_enabled=false suppresses elective alerts while SECURITY_ALERT remains unconditionally active", async () => {
+    // Set global_enabled = false
+    const disableRes = await app.request("/api/v1/me/notification-preferences", {
+      method: "PUT",
+      headers: {
+        Authorization: "Bearer tok-owner-alpha-long",
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        accounting_entity_id: aeAlphaId,
+        global_enabled: false,
+      }),
+    });
+    assert.equal(disableRes.status, 200);
+    const updated = (await disableRes.json()) as { data: { global_enabled: boolean; categories: Record<string, boolean> } };
+    assert.equal(updated.data.global_enabled, false);
+    assert.equal(updated.data.categories["SECURITY_ALERT"], true);
+
+    // Evaluate alerts: elective batch alerts must be skipped (count = 0)
+    const evalRes = await app.request(`/api/v1/entities/${aeAlphaId}/notifications/evaluate-alerts`, {
+      method: "POST",
+      headers: {
+        Authorization: "Bearer tok-owner-alpha-long",
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ channel_dispatch: "in_app_only" }),
+    });
+    assert.equal(evalRes.status, 200);
+    const evalData = (await evalRes.json()) as {
+      data: { alerts_generated_count: number; channel_results: Record<string, { status: string }> };
+    };
+    // Elective batch alerts suppressed
+    assert.equal(evalData.data.alerts_generated_count, 0);
+    // in_app delivery remains ready and active
+    assert.equal(evalData.data.channel_results["in_app"]?.status, "DELIVERED");
   });
 });

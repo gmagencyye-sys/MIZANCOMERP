@@ -490,14 +490,14 @@ describe("Batch 2 V1.0 — P2P & Inventory End-to-End PostgreSQL + Concurrency S
   it("runs clean 0001..0014 forward-only upgrade, idempotent re-run, and executes full P2P + Inventory cycle with AP/Inventory/Cash variance_minor = 0", async () => {
     const db = await createIsolatedDb("full_cycle");
     try {
-      // 1. Clean upgrade 0001..0020 + idempotent re-run
+      // 1. Clean upgrade 0001..0021 + idempotent re-run
       const firstRun = await runForwardOnlyMigrations(db.adminExec, DEFAULT_MIGRATIONS_DIR);
-      assert.equal(firstRun.length, 20, "Expected all 20 forward-only migrations to apply cleanly");
-      assert.equal(firstRun.filter((m) => m.newlyApplied).length, 20);
+      assert.equal(firstRun.length, 21, "Expected all 21 forward-only migrations to apply cleanly");
+      assert.equal(firstRun.filter((m) => m.newlyApplied).length, 21);
       assert.ok(firstRun.some((m) => m.filename === "0014_p2p_and_inventory_operational_cycle.sql" && m.newlyApplied));
 
       const secondRun = await runForwardOnlyMigrations(db.adminExec, DEFAULT_MIGRATIONS_DIR);
-      assert.equal(secondRun.length, 20);
+      assert.equal(secondRun.length, 21);
       assert.equal(secondRun.filter((m) => m.newlyApplied).length, 0, "Idempotent re-run must apply 0 migrations");
 
       // Verify ENABLE + FORCE RLS on all 9 new Batch 2 tables

@@ -336,6 +336,31 @@ async function resolvePrefsInTx(
   const defaultCategories = JSON.stringify(defaultCanonicalCategoriesMap());
   const defaultChannels = JSON.stringify(defaultCanonicalChannelsMap());
 
+  const globalRow = accountingEntityId
+    ? (
+        await tx.query<PrefsPgRow>(
+          `SELECT principal_id, accounting_entity_id, global_enabled, expiry_alerts_enabled,
+                  expiry_lead_days, lead_days_json, reminder_time_local, timezone,
+                  quiet_hours_start, quiet_hours_end, categories_json, channels_json, updated_at_utc
+           FROM public.notification_preferences
+           WHERE principal_id = $1 AND accounting_entity_id IS NULL
+           LIMIT 1`,
+          [principalId]
+        )
+      ).rows[0]
+    : null;
+
+  const initGlobalEnabled = globalRow ? globalRow.global_enabled : true;
+  const initExpiryAlertsEnabled = globalRow ? globalRow.expiry_alerts_enabled : true;
+  const initExpiryLeadDays = globalRow ? globalRow.expiry_lead_days : 30;
+  const initLeadDays = globalRow ? JSON.stringify(globalRow.lead_days_json) : '[30, 15, 7, 1]';
+  const initReminderTime = globalRow ? globalRow.reminder_time_local : "09:00";
+  const initTimezone = globalRow ? globalRow.timezone : "UTC";
+  const initQuietStart = globalRow ? globalRow.quiet_hours_start : null;
+  const initQuietEnd = globalRow ? globalRow.quiet_hours_end : null;
+  const initCategories = globalRow ? JSON.stringify(normalizeCategories(globalRow.categories_json)) : defaultCategories;
+  const initChannels = globalRow ? JSON.stringify(normalizeChannels(globalRow.channels_json)) : defaultChannels;
+
   const insertRes = accountingEntityId
     ? await tx.query<PrefsPgRow>(
         `INSERT INTO public.notification_preferences (
@@ -343,15 +368,28 @@ async function resolvePrefsInTx(
            expiry_lead_days, lead_days_json, reminder_time_local, timezone,
            quiet_hours_start, quiet_hours_end, categories_json, channels_json
          ) VALUES (
-           $1, $2, true, true, 30, '[30, 15, 7, 1]'::jsonb,
-           '09:00', 'UTC', NULL, NULL, $3::jsonb, $4::jsonb
+           $1, $2, $3, $4, $5, $6::jsonb,
+           $7, $8, $9, $10, $11::jsonb, $12::jsonb
          )
          ON CONFLICT (principal_id, accounting_entity_id) WHERE accounting_entity_id IS NOT NULL
          DO UPDATE SET updated_at_utc = now()
          RETURNING principal_id, accounting_entity_id, global_enabled, expiry_alerts_enabled,
                    expiry_lead_days, lead_days_json, reminder_time_local, timezone,
                    quiet_hours_start, quiet_hours_end, categories_json, channels_json, updated_at_utc`,
-        [principalId, accountingEntityId, defaultCategories, defaultChannels]
+        [
+          principalId,
+          accountingEntityId,
+          initGlobalEnabled,
+          initExpiryAlertsEnabled,
+          initExpiryLeadDays,
+          initLeadDays,
+          initReminderTime,
+          initTimezone,
+          initQuietStart,
+          initQuietEnd,
+          initCategories,
+          initChannels,
+        ]
       )
     : await tx.query<PrefsPgRow>(
         `INSERT INTO public.notification_preferences (
@@ -846,6 +884,7 @@ export function createPgWave2bPersistencePort(runner: PgSessionRunner): MizanWav
           let remaining = reqQty;
           let totalAllocated = 0n;
           let hasExpired = false;
+          let hasNearExpiry = false;
           const allocations: FefoAllocatePreviewOutput["allocations"] = [];
 
           for (const b of batchRes.rows) {
@@ -855,11 +894,27 @@ export function createPgWave2bPersistencePort(runner: PgSessionRunner): MizanWav
 
             const expStr = b.expiry_date ? normalizeDate(b.expiry_date) : null;
             const isExpired = b.status === "EXPIRED" || Boolean(expStr && expStr < asOf);
+            let isNearExpiry = false;
+            if (!isExpired && expStr && expStr >= asOf) {
+              const diffMs = new Date(expStr).getTime() - new Date(asOf).getTime();
+              const diffDays = diffMs / (1000 * 60 * 60 * 24);
+              if (diffDays <= 30) {
+                isNearExpiry = true;
+              }
+            }
             if (isExpired) hasExpired = true;
+            if (isNearExpiry) hasNearExpiry = true;
 
             const alloc = available >= remaining ? remaining : available;
             remaining -= alloc;
             totalAllocated += alloc;
+
+            let warning: string | null = null;
+            if (isExpired) {
+              warning = `Batch ${b.lot_number} expired on ${expStr ?? asOf}`;
+            } else if (isNearExpiry) {
+              warning = `Batch ${b.lot_number} is near expiry (expires on ${expStr})`;
+            }
 
             allocations.push({
               batch_id: b.id,
@@ -870,7 +925,8 @@ export function createPgWave2bPersistencePort(runner: PgSessionRunner): MizanWav
               available_quantity_scaled: available.toString(),
               allocated_quantity_scaled: alloc.toString(),
               is_expired: isExpired,
-              warning: isExpired ? `Batch ${b.lot_number} expired on ${expStr ?? asOf}` : null,
+              is_expiring_soon: isNearExpiry,
+              warning,
             });
           }
 
@@ -884,11 +940,14 @@ export function createPgWave2bPersistencePort(runner: PgSessionRunner): MizanWav
             allocations,
             expiry_policy: expiryPolicy,
             has_expired_batches: hasExpired,
+            has_near_expiry_batches: hasNearExpiry,
             blocked,
             message: blocked
               ? "Allocation blocked by expiry policy: expired batches cannot be issued."
               : hasExpired
-              ? "Allocation includes expired batches per WARN/ALLOW policy."
+              ? `Allocation includes expired batches per ${expiryPolicy} policy.`
+              : hasNearExpiry
+              ? `Allocation includes batches near expiry per ${expiryPolicy} policy.`
               : "FEFO allocation preview computed successfully.",
           };
         });
@@ -1369,6 +1428,85 @@ export function createPgWave2bPersistencePort(runner: PgSessionRunner): MizanWav
                   });
                 }
               }
+            }
+          }
+
+          // Mandatory SECURITY_ALERT evaluation — NEVER bypassed by global_enabled === false
+          const securityAuditRows = await tx.query<{
+            id: string;
+            action: string;
+            summary: string;
+            created_at_utc: unknown;
+          }>(
+            `SELECT id, action, summary, created_at_utc
+             FROM public.audit_logs
+             WHERE accounting_entity_id = $1
+               AND (
+                 action ILIKE '%SECURITY%'
+                 OR action ILIKE '%ALERT%'
+                 OR action IN ('UNAUTHORIZED_ACCESS', 'SUSPICIOUS_LOGIN', 'PERMISSION_REVOKED')
+               )
+             ORDER BY created_at_utc DESC
+             LIMIT 10`,
+            [aeId]
+          );
+
+          for (const sec of securityAuditRows.rows) {
+            const dedupeKey = `security_alert_${sec.id}`;
+            const insRes = await tx.query<{
+              id: string;
+              principal_id: string;
+              accounting_entity_id: string | null;
+              category: string;
+              severity: string;
+              title: string;
+              body: string;
+              dedupe_key: string;
+              status: string;
+              read_at_utc: unknown;
+              dismissed_at_utc: unknown;
+              metadata_json: Record<string, unknown>;
+              created_at_utc: unknown;
+            }>(
+              `INSERT INTO public.notifications (
+                 id, principal_id, accounting_entity_id, category, severity,
+                 title, body, dedupe_key, status, metadata_json, created_at_utc
+               ) VALUES (
+                 $1, $2, $3, 'SECURITY_ALERT', 'CRITICAL', $4, $5, $6, 'unread', $7::jsonb, $8
+               )
+               ON CONFLICT (principal_id, dedupe_key) DO NOTHING
+               RETURNING id, principal_id, accounting_entity_id, category, severity,
+                         title, body, dedupe_key, status, read_at_utc, dismissed_at_utc,
+                         metadata_json, created_at_utc`,
+              [
+                randomUUID(),
+                principalId,
+                aeId,
+                `Security Alert: ${sec.action}`,
+                sec.summary,
+                dedupeKey,
+                JSON.stringify({ audit_log_id: sec.id, action: sec.action }),
+                nowUtcIso,
+              ]
+            );
+
+            if (insRes.rows[0]) {
+              const r = insRes.rows[0];
+              generatedAlerts.push({
+                id: r.id,
+                principal_id: r.principal_id,
+                accounting_entity_id: r.accounting_entity_id,
+                category: r.category as NotificationCategory,
+                severity: r.severity as NotificationSeverity,
+                title: r.title,
+                body: r.body,
+                dedupe_key: r.dedupe_key,
+                status: r.status as NotificationStatus,
+                read_at_utc: null,
+                dismissed_at_utc: null,
+                metadata: r.metadata_json ?? {},
+                created_at_utc: normalizeIsoTs(r.created_at_utc),
+              });
             }
           }
 

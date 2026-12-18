@@ -3080,7 +3080,7 @@ export function buildMizanOpenApi31Document(): Record<string, unknown> {
               enum: [
                 "BATCH_EXPIRING", "BATCH_EXPIRED", "STOCK_LOW", "INSTALLMENT_DUE",
                 "AR_INVOICE_OVERDUE", "AP_BILL_DUE", "APPROVAL_PENDING", "TEAM_INVITATION",
-                "TEAM_ROLE_CHANGED", "FISCAL_PERIOD_CLOSING", "SECURITY_ALERT", "SYSTEM_BACKUP"
+                "TEAM_ROLE_CHANGED", "FISCAL_PERIOD_CLOSING", "RECONCILIATION_ALERT", "SECURITY_ALERT", "SYSTEM_BACKUP"
               ],
             },
             severity: { type: "string", enum: ["INFO", "WARNING", "CRITICAL"] },

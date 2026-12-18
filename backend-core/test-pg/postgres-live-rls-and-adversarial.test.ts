@@ -195,13 +195,13 @@ describe("Batch 4 — Live PostgreSQL Migrations, 3-Role NOBYPASSRLS, FORCE RLS 
     harness = await createTestDbHarness();
     console.log(`[Batch4 PG Suite] mode=${harness.mode} | ${harness.pgVersion}`);
 
-    // Apply all 20 forward-only migrations and verify idempotent re-run
+    // Apply all 21 forward-only migrations and verify idempotent re-run
     const firstRun = await runForwardOnlyMigrations(harness.adminExec);
-    assert.equal(firstRun.length, 20);
+    assert.equal(firstRun.length, 21);
     assert.ok(firstRun.every((m) => m.newlyApplied === true));
 
     const secondRun = await runForwardOnlyMigrations(harness.adminExec);
-    assert.equal(secondRun.length, 20);
+    assert.equal(secondRun.length, 21);
     assert.ok(secondRun.every((m) => m.newlyApplied === false));
 
     // Seed Principals, Workspaces, Accounting Entities A & B, Legal Entity, Site, Periods, CoA, Party, Warehouse, Item

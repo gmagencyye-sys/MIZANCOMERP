@@ -126,6 +126,7 @@ test("Wave 2B: 1. SSR render of OnboardingWizardView, TeamInvitationsView, Barco
     assert.ok(notifsHtml.includes("BATCH_EXPIRING"));
     assert.ok(notifsHtml.includes("SECURITY_ALERT"));
     assert.ok(notifsHtml.includes("FISCAL_PERIOD_CLOSING"));
+    assert.ok(notifsHtml.includes("RECONCILIATION_ALERT"));
 
     const prefsHtml = renderToStaticMarkup(
       React.createElement(NotificationsCenterView, {
@@ -154,6 +155,7 @@ test("Wave 2B: 1. SSR render of OnboardingWizardView, TeamInvitationsView, Barco
     );
     assert.ok(prefsHtml.includes("browser_push"));
     assert.ok(prefsHtml.includes("SECURITY_ALERT"));
+    assert.ok(prefsHtml.includes("RECONCILIATION_ALERT"));
     assert.ok(prefsHtml.includes("SYSTEM_BACKUP"));
     assert.ok(prefsHtml.includes("disabled"));
   }

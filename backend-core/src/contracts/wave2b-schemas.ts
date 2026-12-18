@@ -24,6 +24,7 @@ export const CANONICAL_NOTIFICATION_CATEGORIES = [
   "TEAM_INVITATION",
   "TEAM_ROLE_CHANGED",
   "FISCAL_PERIOD_CLOSING",
+  "RECONCILIATION_ALERT",
   "SECURITY_ALERT",
   "SYSTEM_BACKUP",
 ] as const;
@@ -211,6 +212,7 @@ export const FefoAllocationLineSchema = z.strictObject({
   available_quantity_scaled: z.string(),
   allocated_quantity_scaled: z.string(),
   is_expired: z.boolean(),
+  is_expiring_soon: z.boolean().default(false),
   warning: z.string().nullable(),
 });
 export type FefoAllocationLine = z.infer<typeof FefoAllocationLineSchema>;
@@ -223,6 +225,7 @@ export const FefoAllocatePreviewOutputSchema = z.strictObject({
   allocations: z.array(FefoAllocationLineSchema),
   expiry_policy: ExpiryPolicySchema,
   has_expired_batches: z.boolean(),
+  has_near_expiry_batches: z.boolean().default(false),
   blocked: z.boolean(),
   message: z.string(),
 });

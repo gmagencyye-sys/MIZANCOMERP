@@ -20,6 +20,7 @@ const CATEGORY_LABELS: Record<WebNotificationCategory, { readonly ar: string; re
   TEAM_INVITATION: { ar: "دعوة فريق", en: "Team Invitation" },
   TEAM_ROLE_CHANGED: { ar: "تغيير صلاحية عضو", en: "Team Role Changed" },
   FISCAL_PERIOD_CLOSING: { ar: "إقفال فترة مالية", en: "Fiscal Period Closing" },
+  RECONCILIATION_ALERT: { ar: "تنبيه مطابقة وتسوية", en: "Reconciliation Alert" },
   SECURITY_ALERT: { ar: "تنبيه أمني (إلزامي)", en: "Security Alert (Locked)" },
   SYSTEM_BACKUP: { ar: "نسخ احتياطي / نظام", en: "System Backup" },
 };
