@@ -36,11 +36,17 @@ UPDATE public.notifications
 SET category = 'RECONCILIATION_ALERT'
 WHERE category = 'SYSTEM_BACKUP'
   AND (
-    dedupe_key ILIKE '%reconcil%'
+    dedupe_key ILIKE 'recon%'
+    OR dedupe_key ILIKE '%reconcil%'
     OR dedupe_key ILIKE '%rec_alert%'
     OR title ILIKE '%reconcil%'
+    OR title LIKE '%مطابق%'
+    OR title LIKE '%تسوي%'
     OR body ILIKE '%reconcil%'
+    OR body LIKE '%مطابق%'
+    OR body LIKE '%تسوي%'
     OR (metadata_json->>'original_category') = 'RECONCILIATION_ALERT'
+    OR (metadata_json->>'reconciliation') IS NOT NULL
   );
 
 DO $$

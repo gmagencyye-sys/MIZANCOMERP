@@ -197,6 +197,14 @@ function toBatchOutput(b: StoredBatchRecord): ItemBatchOutput {
   };
 }
 
+function parseIsoDateUtcDay(iso: string): number {
+  const parts = iso.split("-");
+  const y = Number.parseInt(parts[0] ?? "1970", 10);
+  const m = Number.parseInt(parts[1] ?? "1", 10);
+  const d = Number.parseInt(parts[2] ?? "1", 10);
+  return Math.trunc(Date.UTC(y, m - 1, d) / 86_400_000);
+}
+
 export function createInMemoryWave2bPersistencePort(coreRepo: BackendCoreRepository): MizanWave2bPersistencePort {
   const barcodesMap = new Map<string, StoredBarcodeRecord>();
   const barcodesByAeAndCode = new Map<string, string>();
@@ -492,8 +500,7 @@ export function createInMemoryWave2bPersistencePort(coreRepo: BackendCoreReposit
         const isExpired = b.status === "EXPIRED" || Boolean(b.expiryDate && b.expiryDate < asOf);
         let isNearExpiry = false;
         if (!isExpired && b.expiryDate && b.expiryDate >= asOf) {
-          const diffMs = new Date(b.expiryDate).getTime() - new Date(asOf).getTime();
-          const diffDays = diffMs / (1000 * 60 * 60 * 24);
+          const diffDays = parseIsoDateUtcDay(b.expiryDate) - parseIsoDateUtcDay(asOf);
           if (diffDays <= 30) {
             isNearExpiry = true;
           }
@@ -526,8 +533,8 @@ export function createInMemoryWave2bPersistencePort(coreRepo: BackendCoreReposit
         });
       }
 
-      const expiryPolicy = "WARN" as ExpiryPolicy;
-      const blocked = (expiryPolicy as string) === "BLOCK" && hasExpired;
+      const expiryPolicy = (coreRepo.itemExpiryPolicies?.get(payload.item_id) ?? "WARN") as ExpiryPolicy;
+      const blocked = expiryPolicy === "BLOCK" && hasExpired;
 
       return {
         item_id: payload.item_id,
@@ -554,21 +561,29 @@ export function createInMemoryWave2bPersistencePort(coreRepo: BackendCoreReposit
       const key = `${principalId}|${targetAeId ?? "GLOBAL"}`;
       const existing = prefsMap.get(key);
       if (existing) return existing;
-      const def: NotificationPreferencesOutput = {
-        principal_id: principalId,
-        accounting_entity_id: targetAeId,
-        global_enabled: true,
-        expiry_alerts_enabled: true,
-        expiry_lead_days: 30,
-        lead_days: [30, 15, 7, 1],
-        reminder_time_local: "09:00",
-        timezone: "UTC",
-        quiet_hours_start: null,
-        quiet_hours_end: null,
-        categories: defaultCanonicalCategoriesMap(),
-        channels: defaultCanonicalChannelsMap(),
-        updated_at_utc: new Date().toISOString(),
-      };
+      const globalFallback = targetAeId ? prefsMap.get(`${principalId}|GLOBAL`) : undefined;
+      const def: NotificationPreferencesOutput = globalFallback
+        ? {
+            ...globalFallback,
+            accounting_entity_id: targetAeId,
+            categories: { ...globalFallback.categories, SECURITY_ALERT: true },
+            channels: { ...globalFallback.channels, in_app: true },
+          }
+        : {
+            principal_id: principalId,
+            accounting_entity_id: targetAeId,
+            global_enabled: true,
+            expiry_alerts_enabled: true,
+            expiry_lead_days: 30,
+            lead_days: [30, 15, 7, 1],
+            reminder_time_local: "09:00",
+            timezone: "UTC",
+            quiet_hours_start: null,
+            quiet_hours_end: null,
+            categories: defaultCanonicalCategoriesMap(),
+            channels: defaultCanonicalChannelsMap(),
+            updated_at_utc: new Date().toISOString(),
+          };
       prefsMap.set(key, def);
       return def;
     },
@@ -657,14 +672,55 @@ export function createInMemoryWave2bPersistencePort(coreRepo: BackendCoreReposit
       const aeId = ctx.entity.accounting_entity_id;
       const principalId = ctx.actor.user_id;
       const asOf = payload.as_of_date ?? nowUtcIso.slice(0, 10);
+      const entityPrefs = prefsMap.get(`${principalId}|${aeId}`);
+      const globalPrefs = prefsMap.get(`${principalId}|GLOBAL`);
+      const effectivePrefs = entityPrefs ?? globalPrefs ?? (await this.getNotificationPreferences(principalId, null));
+      const effectiveElectiveEnabled =
+        effectivePrefs.global_enabled && (globalPrefs ? globalPrefs.global_enabled : true);
+      const leadDays = Math.max(1, Math.min(3650, effectivePrefs.expiry_lead_days || 30));
+      const asOfDay = parseIsoDateUtcDay(asOf);
       const generatedAlerts: NotificationOutput[] = [];
 
-      for (const b of batchesMap.values()) {
-        if (b.accountingEntityId !== aeId || !b.expiryDate) continue;
-        if (b.status === "QUARANTINED" || b.status === "DEPLETED") continue;
-        const isExpired = b.status === "EXPIRED" || b.expiryDate < asOf;
-        const category: NotificationCategory = isExpired ? "BATCH_EXPIRED" : "BATCH_EXPIRING";
-        const dedupeKey = `batch_${b.id}_${b.expiryDate}_${category}`;
+      if (effectiveElectiveEnabled && effectivePrefs.expiry_alerts_enabled) {
+        for (const b of batchesMap.values()) {
+          if (b.accountingEntityId !== aeId || !b.expiryDate) continue;
+          if (b.status === "QUARANTINED" || b.status === "DEPLETED") continue;
+          const isExpired = b.status === "EXPIRED" || b.expiryDate < asOf;
+          const diffDays = parseIsoDateUtcDay(b.expiryDate) - asOfDay;
+          if (!isExpired && diffDays > leadDays) continue;
+          const category: NotificationCategory = isExpired ? "BATCH_EXPIRED" : "BATCH_EXPIRING";
+          if (effectivePrefs.categories[category] === false) continue;
+
+          const dedupeKey = `batch_${b.id}_${b.expiryDate}_${category}`;
+          const dedupeComposite = `${principalId}|${dedupeKey}`;
+          if (!notifDedupe.has(dedupeComposite)) {
+            notifDedupe.add(dedupeComposite);
+            const notifId = randomUUID();
+            const notif: NotificationOutput = {
+              id: notifId,
+              principal_id: principalId,
+              accounting_entity_id: aeId,
+              category,
+              severity: isExpired ? "CRITICAL" : "WARNING",
+              title: isExpired ? `Expired Batch: Lot ${b.lotNumber}` : `Expiring Batch: Lot ${b.lotNumber}`,
+              body: `Batch lot ${b.lotNumber} (${b.quantityOnHandScaled} units) expires on ${b.expiryDate}.`,
+              dedupe_key: dedupeKey,
+              status: "unread",
+              read_at_utc: null,
+              dismissed_at_utc: null,
+              metadata: { batch_id: b.id, lot_number: b.lotNumber, expiry_date: b.expiryDate },
+              created_at_utc: nowUtcIso,
+            };
+            notifsMap.set(notifId, notif);
+            generatedAlerts.push(notif);
+          }
+        }
+      }
+
+      // Mandatory SECURITY_ALERT evaluation — NEVER bypassed by global_enabled === false
+      for (const sec of coreRepo.securityAuditEvents ?? []) {
+        if (sec.accountingEntityId !== aeId) continue;
+        const dedupeKey = `security_alert_${sec.id}`;
         const dedupeComposite = `${principalId}|${dedupeKey}`;
         if (!notifDedupe.has(dedupeComposite)) {
           notifDedupe.add(dedupeComposite);
@@ -673,15 +729,15 @@ export function createInMemoryWave2bPersistencePort(coreRepo: BackendCoreReposit
             id: notifId,
             principal_id: principalId,
             accounting_entity_id: aeId,
-            category,
-            severity: isExpired ? "CRITICAL" : "WARNING",
-            title: isExpired ? `Expired Batch: Lot ${b.lotNumber}` : `Expiring Batch: Lot ${b.lotNumber}`,
-            body: `Batch lot ${b.lotNumber} (${b.quantityOnHandScaled} units) expires on ${b.expiryDate}.`,
+            category: "SECURITY_ALERT",
+            severity: "CRITICAL",
+            title: `Security Alert: ${sec.action}`,
+            body: sec.summary,
             dedupe_key: dedupeKey,
             status: "unread",
             read_at_utc: null,
             dismissed_at_utc: null,
-            metadata: { batch_id: b.id, lot_number: b.lotNumber, expiry_date: b.expiryDate },
+            metadata: { audit_log_id: sec.id, action: sec.action },
             created_at_utc: nowUtcIso,
           };
           notifsMap.set(notifId, notif);

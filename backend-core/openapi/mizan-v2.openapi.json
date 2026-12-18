@@ -15197,6 +15197,7 @@
               "allocations",
               "expiry_policy",
               "has_expired_batches",
+              "has_near_expiry_batches",
               "blocked",
               "message"
             ],
@@ -15228,6 +15229,7 @@
                     "available_quantity_scaled",
                     "allocated_quantity_scaled",
                     "is_expired",
+                    "is_expiring_soon",
                     "warning"
                   ],
                   "properties": {
@@ -15261,6 +15263,9 @@
                     "is_expired": {
                       "type": "boolean"
                     },
+                    "is_expiring_soon": {
+                      "type": "boolean"
+                    },
                     "warning": {
                       "type": [
                         "string",
@@ -15279,6 +15284,9 @@
                 ]
               },
               "has_expired_batches": {
+                "type": "boolean"
+              },
+              "has_near_expiry_batches": {
                 "type": "boolean"
               },
               "blocked": {
@@ -15497,6 +15505,7 @@
               "TEAM_INVITATION",
               "TEAM_ROLE_CHANGED",
               "FISCAL_PERIOD_CLOSING",
+              "RECONCILIATION_ALERT",
               "SECURITY_ALERT",
               "SYSTEM_BACKUP"
             ]

@@ -866,7 +866,7 @@ export const BarcodeBatchesView: React.FC<BarcodeBatchesViewProps> = ({
                   <span className={`px-2.5 py-1 rounded text-xs font-semibold ${
                     fefoResult.blocked
                       ? "bg-rose-100 text-rose-800 dark:bg-rose-950/40 dark:text-rose-300"
-                      : fefoResult.has_expired_batches
+                      : fefoResult.has_expired_batches || fefoResult.has_near_expiry_batches
                       ? "bg-amber-100 text-amber-800 dark:bg-amber-950/40 dark:text-amber-300"
                       : "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300"
                   }`}>
@@ -887,7 +887,16 @@ export const BarcodeBatchesView: React.FC<BarcodeBatchesViewProps> = ({
                     </thead>
                     <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
                       {fefoResult.allocations.map((a) => (
-                        <tr key={a.batch_id} className={a.is_expired ? "bg-rose-50/50 dark:bg-rose-950/20" : ""}>
+                        <tr
+                          key={a.batch_id}
+                          className={
+                            a.is_expired
+                              ? "bg-rose-50/50 dark:bg-rose-950/20"
+                              : a.is_expiring_soon
+                              ? "bg-amber-50/50 dark:bg-amber-950/20"
+                              : ""
+                          }
+                        >
                           <td className="py-2 px-3 font-mono font-medium">{a.lot_number}</td>
                           <td className="py-2 px-3 text-slate-600 dark:text-slate-400">{a.expiry_date || "—"}</td>
                           <td className="py-2 px-3 font-mono">{(BigInt(a.available_quantity_scaled) / 100n).toString()}</td>
@@ -896,7 +905,15 @@ export const BarcodeBatchesView: React.FC<BarcodeBatchesViewProps> = ({
                           </td>
                           <td className="py-2 px-3">
                             {a.warning ? (
-                              <span className="text-rose-600 dark:text-rose-400 font-semibold">{a.warning}</span>
+                              <span
+                                className={
+                                  a.is_expired
+                                    ? "text-rose-600 dark:text-rose-400 font-semibold"
+                                    : "text-amber-700 dark:text-amber-400 font-semibold"
+                                }
+                              >
+                                {a.warning}
+                              </span>
                             ) : (
                               <span className="text-emerald-600 dark:text-emerald-400">OK</span>
                             )}

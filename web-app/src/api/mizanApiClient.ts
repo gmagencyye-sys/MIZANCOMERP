@@ -3291,10 +3291,12 @@ export interface FefoAllocatePreviewResult {
     readonly available_quantity_scaled: string;
     readonly allocated_quantity_scaled: string;
     readonly is_expired: boolean;
+    readonly is_expiring_soon?: boolean;
     readonly warning: string | null;
   }[];
   readonly expiry_policy: "ALLOW" | "WARN" | "BLOCK";
   readonly has_expired_batches: boolean;
+  readonly has_near_expiry_batches?: boolean;
   readonly blocked: boolean;
   readonly message: string;
 }

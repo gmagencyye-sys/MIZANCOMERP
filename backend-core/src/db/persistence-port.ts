@@ -136,6 +136,8 @@ export interface BackendCoreRepository {
   readonly idempotencyRecords: Map<string, StoredIdempotencyRecord>;
   readonly salesInvoices: Map<string, Record<string, unknown>>;
   readonly mediaAssets: Map<string, StoredMediaAsset>;
+  readonly itemExpiryPolicies?: Map<string, "ALLOW" | "WARN" | "BLOCK">;
+  readonly securityAuditEvents?: { readonly id: string; readonly accountingEntityId: string; readonly action: string; readonly summary: string }[];
   nextSequenceNumber(accountingEntityId: string, seriesCode: string, siteCode: string | null): number;
 }
 
@@ -311,6 +313,8 @@ export function createInMemoryCoreRepository(): BackendCoreRepository {
     idempotencyRecords: new Map(),
     salesInvoices: new Map(),
     mediaAssets: new Map(),
+    itemExpiryPolicies: new Map(),
+    securityAuditEvents: [],
     nextSequenceNumber(accountingEntityId: string, seriesCode: string, siteCode: string | null): number {
       const k = `${accountingEntityId}|${siteCode ?? "GLOBAL"}|${seriesCode}`;
       const next = (counters.get(k) ?? 0) + 1;

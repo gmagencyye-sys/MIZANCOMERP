@@ -7,7 +7,7 @@ import { IsoDateSchema } from "./domain-schemas.js";
  * Covers:
  *  - Multi-Barcode & Packaging Unit Conversions (M18/M22)
  *  - Batch / Lot Tracking, Provenance, Expiry Policies & FEFO Allocation Preview (M18/M23)
- *  - M51 Notification Preferences & Notification Feed (12 canonical categories, 4 channels)
+ *  - M51 Notification Preferences & Notification Feed (13 canonical categories, 4 channels)
  *
  * Strict Objects (z.strictObject -> additionalProperties: false).
  * Zero Floating-Point SQL / Wire Values.

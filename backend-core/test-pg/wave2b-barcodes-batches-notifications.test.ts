@@ -362,13 +362,13 @@ async function httpJson(
   return { status: res.status, json };
 }
 
-describe("Wave 2B-1.1 — Barcodes, Batches Provenance, FEFO Policies, Notifications & 0020 PostgreSQL Alignment", () => {
-  it("1. upgrades 0001..0019 -> 0020 preserving/normalizing legacy rows, enforces idempotency, 0 floats, and 121 FORCE RLS tables", async () => {
-    const db = await createIsolatedDb("upg20");
+describe("Wave 2B-1.1 — Barcodes, Batches Provenance, FEFO Policies, Notifications & 0020/0021 PostgreSQL Alignment", () => {
+  it("1. upgrades 0001..0019 -> 0020 -> 0021 preserving RECONCILIATION_ALERT history & normalizing legacy rows, enforces idempotency, 0 floats, and 121 FORCE RLS tables", async () => {
+    const db = await createIsolatedDb("upg21");
     const preDir19 = mkdtempSync(join(tmpdir(), "mizan-pre-0020-"));
     try {
       const allFiles = listMigrationFiles(DEFAULT_MIGRATIONS_DIR);
-      assert.equal(allFiles.length, 20);
+      assert.equal(allFiles.length, 21);
       const pre0020Files = allFiles.filter((f) => f < "0020_");
       assert.equal(pre0020Files.length, 19);
       for (const f of pre0020Files) {
@@ -398,41 +398,45 @@ describe("Wave 2B-1.1 — Barcodes, Batches Provenance, FEFO Policies, Notificat
         [b1, b2, b3, b4, w.aeA, w.itemWarnId, w.whMainA]
       );
 
-      // Seed legacy pre-0020 notification_preferences with SECURITY_ALERT=false and legacy keys
+      // Seed legacy pre-0020 notification_preferences with SECURITY_ALERT=false, in_app=false, and RECONCILIATION_ALERT=true
       await db.adminExec.query(
         `INSERT INTO public.notification_preferences (
            principal_id, global_enabled, expiry_alerts_enabled, lead_days_json,
            reminder_time_local, timezone, categories_json, channels_json
          ) VALUES (
            $1, true, true, '[30,7]'::jsonb, '08:00', 'UTC',
-           '{"EXPIRY_SOON":false,"EXPIRED_STOCK":true,"INVITATION":false,"SECURITY_ALERT":false}'::jsonb,
+           '{"EXPIRY_SOON":false,"EXPIRED_STOCK":true,"INVITATION":false,"RECONCILIATION_ALERT":true,"SECURITY_ALERT":false}'::jsonb,
            '{"in_app":false,"email":true,"push":true}'::jsonb
          )`,
         [w.pOwnerA]
       );
 
-      // Seed legacy notifications categories
+      // Seed legacy notifications categories INCLUDING historical RECONCILIATION_ALERT & SYSTEM
       await db.adminExec.query(
         `INSERT INTO public.notifications (
            id, principal_id, accounting_entity_id, category, severity, title, body, dedupe_key, status
          ) VALUES
-           ($1, $5, $6, 'EXPIRY_SOON', 'WARNING', 'Legacy Expiry Soon', 'Body 1', 'leg_exp_1', 'unread'),
-           ($2, $5, $6, 'EXPIRED_STOCK', 'CRITICAL', 'Legacy Expired', 'Body 2', 'leg_exp_2', 'unread'),
-           ($3, $5, $6, 'LOW_STOCK', 'WARNING', 'Legacy Low Stock', 'Body 3', 'leg_low_3', 'unread'),
-           ($4, $5, $6, 'PERIOD_CLOSE', 'INFO', 'Legacy Period Close', 'Body 4', 'leg_pc_4', 'unread')`,
-        [randomUUID(), randomUUID(), randomUUID(), randomUUID(), w.pOwnerA, w.aeA]
+           ($1, $7, $8, 'EXPIRY_SOON', 'WARNING', 'Legacy Expiry Soon', 'Body 1', 'leg_exp_1', 'unread'),
+           ($2, $7, $8, 'EXPIRED_STOCK', 'CRITICAL', 'Legacy Expired', 'Body 2', 'leg_exp_2', 'unread'),
+           ($3, $7, $8, 'LOW_STOCK', 'WARNING', 'Legacy Low Stock', 'Body 3', 'leg_low_3', 'unread'),
+           ($4, $7, $8, 'PERIOD_CLOSE', 'INFO', 'Legacy Period Close', 'Body 4', 'leg_pc_4', 'unread'),
+           ($5, $7, $8, 'RECONCILIATION_ALERT', 'CRITICAL', 'Bank Reconciliation Mismatch', 'Unreconciled variance detected.', 'recon_mismatch_5', 'unread'),
+           ($6, $7, $8, 'SYSTEM', 'INFO', 'System Maintenance', 'Nightly system snapshot complete.', 'sys_maint_6', 'unread')`,
+        [randomUUID(), randomUUID(), randomUUID(), randomUUID(), randomUUID(), randomUUID(), w.pOwnerA, w.aeA]
       );
 
-      // Apply 0020 forward-only
-      const up20 = await runForwardOnlyMigrations(db.adminExec, DEFAULT_MIGRATIONS_DIR);
-      assert.equal(up20.length, 20);
-      assert.ok(up20.slice(0, 19).every((m) => m.newlyApplied === false));
-      assert.equal(up20[19]?.filename, "0020_wave2b_contract_alignment.sql");
-      assert.equal(up20[19]?.newlyApplied, true);
+      // Apply 0020 -> 0021 forward-only
+      const up21 = await runForwardOnlyMigrations(db.adminExec, DEFAULT_MIGRATIONS_DIR);
+      assert.equal(up21.length, 21);
+      assert.ok(up21.slice(0, 19).every((m) => m.newlyApplied === false));
+      assert.equal(up21[19]?.filename, "0020_wave2b_contract_alignment.sql");
+      assert.equal(up21[19]?.newlyApplied, true);
+      assert.equal(up21[20]?.filename, "0021_wave2b_historical_category_reconciliation.sql");
+      assert.equal(up21[20]?.newlyApplied, true);
 
       // Idempotent re-run must apply 0 migrations
       const idemp = await runForwardOnlyMigrations(db.adminExec, DEFAULT_MIGRATIONS_DIR);
-      assert.equal(idemp.length, 20);
+      assert.equal(idemp.length, 21);
       assert.ok(idemp.every((m) => m.newlyApplied === false));
 
       // Verify uppercase normalization & exhausted -> DEPLETED
@@ -447,7 +451,7 @@ describe("Wave 2B-1.1 — Barcodes, Batches Provenance, FEFO Policies, Notificat
         { lot_number: "LEG-LOT-QRN", status: "QUARANTINED" },
       ]);
 
-      // Verify legacy prefs migrated cleanly & SECURITY_ALERT + in_app forced true
+      // Verify legacy prefs migrated cleanly, SECURITY_ALERT + in_app forced true, RECONCILIATION_ALERT preserved
       const prefsRes = await db.adminExec.query<{
         accounting_entity_id: string | null;
         expiry_lead_days: number;
@@ -463,12 +467,13 @@ describe("Wave 2B-1.1 — Barcodes, Batches Provenance, FEFO Policies, Notificat
       assert.equal(prefsRes.rows[0]?.categories_json["BATCH_EXPIRING"], false);
       assert.equal(prefsRes.rows[0]?.categories_json["BATCH_EXPIRED"], true);
       assert.equal(prefsRes.rows[0]?.categories_json["TEAM_INVITATION"], false);
+      assert.equal(prefsRes.rows[0]?.categories_json["RECONCILIATION_ALERT"], true);
       assert.equal(prefsRes.rows[0]?.categories_json["SECURITY_ALERT"], true);
       assert.equal(prefsRes.rows[0]?.channels_json["in_app"], true);
       assert.equal(prefsRes.rows[0]?.channels_json["email"], true);
       assert.equal(prefsRes.rows[0]?.channels_json["browser_push"], true);
 
-      // Verify legacy notifications normalized to canonical category names
+      // Verify legacy notifications normalized AND historical RECONCILIATION_ALERT preserved (NOT mapped to SYSTEM_BACKUP)
       const notifCatsRes = await db.adminExec.query<{ dedupe_key: string; category: string }>(
         `SELECT dedupe_key, category FROM public.notifications WHERE principal_id = $1 ORDER BY dedupe_key`,
         [w.pOwnerA]
@@ -478,7 +483,17 @@ describe("Wave 2B-1.1 — Barcodes, Batches Provenance, FEFO Policies, Notificat
         { dedupe_key: "leg_exp_2", category: "BATCH_EXPIRED" },
         { dedupe_key: "leg_low_3", category: "STOCK_LOW" },
         { dedupe_key: "leg_pc_4", category: "FISCAL_PERIOD_CLOSING" },
+        { dedupe_key: "recon_mismatch_5", category: "RECONCILIATION_ALERT" },
+        { dedupe_key: "sys_maint_6", category: "SYSTEM_BACKUP" },
       ]);
+
+      // Post-0021 direct SQL INSERT with category 'RECONCILIATION_ALERT' must succeed
+      await db.adminExec.query(
+        `INSERT INTO public.notifications (
+           id, principal_id, accounting_entity_id, category, severity, title, body, dedupe_key, status
+         ) VALUES ($1, $2, $3, 'RECONCILIATION_ALERT', 'WARNING', 'GL Subledger Variance', 'New recon check.', 'post_0021_recon_7', 'unread')`,
+        [randomUUID(), w.pOwnerA, w.aeA]
+      );
 
       // Verify 0 floating-point columns, 121 FORCE RLS tables, REVOKE TRUNCATE & PUBLIC revokes
       const floatRes = await db.adminExec.query(
@@ -515,11 +530,11 @@ describe("Wave 2B-1.1 — Barcodes, Batches Provenance, FEFO Policies, Notificat
     }
   });
 
-  it("2. enforces live PostgreSQL FORCE RLS, SQL CHECK constraints (dates order + SECURITY_ALERT lock), barcodes, FEFO ALLOW/WARN/BLOCK, Fail-Closed channels & zero GL side-effects", async () => {
+  it("2. enforces live PostgreSQL FORCE RLS, SQL CHECK constraints (dates order + SECURITY_ALERT lock), barcodes, 6-case FEFO ALLOW/WARN/BLOCK, Fail-Closed channels & SECURITY_ALERT survival under global_enabled=false", async () => {
     const db = await createIsolatedDb("e2e2b");
     try {
       const migs = await runForwardOnlyMigrations(db.adminExec, DEFAULT_MIGRATIONS_DIR);
-      assert.equal(migs.length, 20);
+      assert.equal(migs.length, 21);
 
       const w = await seedWave2bWorld(db.adminExec);
       const app = createMizanBackendApp({
@@ -803,7 +818,53 @@ describe("Wave 2B-1.1 — Barcodes, Batches Provenance, FEFO Policies, Notificat
       assert.equal(patchQuar.status, 200);
       assert.equal((patchQuar.json["data"] as Record<string, unknown>)["status"], "ACTIVE");
 
-      // Create expired batch for BLOCK item & ALLOW item to prove all 3 expiry policies
+      // Verify 6 explicit FEFO cases: (ALLOW, WARN, BLOCK) x (expired, near-expiry)
+      // Note: w.itemWarnId already tested WARN + expired+near above; isolate clean near-expiry & expired per policy:
+      const cleanWarnItemId = randomUUID();
+      await db.adminExec.query(
+        `INSERT INTO public.items (
+           id, accounting_entity_id, sku, name, uom_id, valuation_method,
+           inventory_account_id, cogs_account_id, revenue_account_id,
+           track_batches, track_expiry, expiry_policy, min_stock_scaled, is_active
+         )
+         SELECT $1, accounting_entity_id, 'MED-WARN-NEAR', 'Paracetamol Near Expiry', uom_id, 'fifo',
+                inventory_account_id, cogs_account_id, revenue_account_id,
+                true, true, 'WARN', 0, true
+         FROM public.items WHERE id = $2`,
+        [cleanWarnItemId, w.itemWarnId]
+      );
+      await httpJson(app, "POST", `/api/v1/entities/${w.aeA}/batches`, w.tokens.ownerA, {
+        aeId: w.aeA,
+        idempotencyKey: "idem-w2b-batch-warn-near",
+        body: {
+          item_id: cleanWarnItemId,
+          warehouse_id: w.whMainA,
+          lot_number: "WARN-NEAR-01",
+          quantity_on_hand_scaled: "1500",
+          received_date: "2026-05-01",
+          expiry_date: "2026-06-20",
+        },
+      });
+      const fefoWarnNear = await httpJson(
+        app,
+        "POST",
+        `/api/v1/entities/${w.aeA}/batches/fefo-allocate-preview`,
+        w.tokens.ownerA,
+        { aeId: w.aeA, body: { item_id: cleanWarnItemId, requested_quantity_scaled: "500", as_of_date: "2026-06-01" } }
+      );
+      assert.equal(fefoWarnNear.status, 200);
+      const wnData = fefoWarnNear.json["data"] as {
+        expiry_policy: string; blocked: boolean; has_expired_batches: boolean; has_near_expiry_batches: boolean;
+        allocations: { is_expiring_soon: boolean; warning: string | null }[];
+      };
+      assert.equal(wnData.expiry_policy, "WARN");
+      assert.equal(wnData.blocked, false);
+      assert.equal(wnData.has_expired_batches, false);
+      assert.equal(wnData.has_near_expiry_batches, true);
+      assert.equal(wnData.allocations[0]?.is_expiring_soon, true);
+      assert.ok(wnData.allocations[0]?.warning?.includes("near expiry"));
+
+      // BLOCK + expired
       await httpJson(app, "POST", `/api/v1/entities/${w.aeA}/batches`, w.tokens.ownerA, {
         aeId: w.aeA,
         idempotencyKey: "idem-w2b-batch-blk-exp",
@@ -816,17 +877,62 @@ describe("Wave 2B-1.1 — Barcodes, Batches Provenance, FEFO Policies, Notificat
           expiry_date: "2026-05-01",
         },
       });
-      const fefoBlock = await httpJson(
+      const fefoBlockExp = await httpJson(
         app,
         "POST",
         `/api/v1/entities/${w.aeA}/batches/fefo-allocate-preview`,
         w.tokens.ownerA,
         { aeId: w.aeA, body: { item_id: w.itemBlockId, requested_quantity_scaled: "500", as_of_date: "2026-06-01" } }
       );
-      assert.equal(fefoBlock.status, 200);
-      assert.equal((fefoBlock.json["data"] as { expiry_policy: string }).expiry_policy, "BLOCK");
-      assert.equal((fefoBlock.json["data"] as { blocked: boolean }).blocked, true);
+      assert.equal(fefoBlockExp.status, 200);
+      assert.equal((fefoBlockExp.json["data"] as { expiry_policy: string }).expiry_policy, "BLOCK");
+      assert.equal((fefoBlockExp.json["data"] as { blocked: boolean }).blocked, true);
 
+      // BLOCK + near-expiry (isolated BLOCK item with ONLY near-expiry batch -> warns, does NOT block)
+      const cleanBlockNearId = randomUUID();
+      await db.adminExec.query(
+        `INSERT INTO public.items (
+           id, accounting_entity_id, sku, name, uom_id, valuation_method,
+           inventory_account_id, cogs_account_id, revenue_account_id,
+           track_batches, track_expiry, expiry_policy, min_stock_scaled, is_active
+         )
+         SELECT $1, accounting_entity_id, 'MED-BLK-NEAR', 'Insulin Near Expiry', uom_id, 'fifo',
+                inventory_account_id, cogs_account_id, revenue_account_id,
+                true, true, 'BLOCK', 0, true
+         FROM public.items WHERE id = $2`,
+        [cleanBlockNearId, w.itemBlockId]
+      );
+      await httpJson(app, "POST", `/api/v1/entities/${w.aeA}/batches`, w.tokens.ownerA, {
+        aeId: w.aeA,
+        idempotencyKey: "idem-w2b-batch-blk-near",
+        body: {
+          item_id: cleanBlockNearId,
+          warehouse_id: w.whMainA,
+          lot_number: "BLK-NEAR-01",
+          quantity_on_hand_scaled: "1500",
+          received_date: "2026-05-01",
+          expiry_date: "2026-06-20",
+        },
+      });
+      const fefoBlockNear = await httpJson(
+        app,
+        "POST",
+        `/api/v1/entities/${w.aeA}/batches/fefo-allocate-preview`,
+        w.tokens.ownerA,
+        { aeId: w.aeA, body: { item_id: cleanBlockNearId, requested_quantity_scaled: "500", as_of_date: "2026-06-01" } }
+      );
+      assert.equal(fefoBlockNear.status, 200);
+      const bnData = fefoBlockNear.json["data"] as {
+        expiry_policy: string; blocked: boolean; has_expired_batches: boolean; has_near_expiry_batches: boolean;
+        allocations: { is_expiring_soon: boolean; warning: string | null }[];
+      };
+      assert.equal(bnData.expiry_policy, "BLOCK");
+      assert.equal(bnData.blocked, false);
+      assert.equal(bnData.has_expired_batches, false);
+      assert.equal(bnData.has_near_expiry_batches, true);
+      assert.equal(bnData.allocations[0]?.is_expiring_soon, true);
+
+      // ALLOW + expired
       await httpJson(app, "POST", `/api/v1/entities/${w.aeA}/batches`, w.tokens.ownerA, {
         aeId: w.aeA,
         idempotencyKey: "idem-w2b-batch-alw-exp",
@@ -839,16 +945,69 @@ describe("Wave 2B-1.1 — Barcodes, Batches Provenance, FEFO Policies, Notificat
           expiry_date: "2026-05-01",
         },
       });
-      const fefoAllow = await httpJson(
+      const fefoAllowExp = await httpJson(
         app,
         "POST",
         `/api/v1/entities/${w.aeA}/batches/fefo-allocate-preview`,
         w.tokens.ownerA,
         { aeId: w.aeA, body: { item_id: w.itemAllowId, requested_quantity_scaled: "500", as_of_date: "2026-06-01" } }
       );
-      assert.equal(fefoAllow.status, 200);
-      assert.equal((fefoAllow.json["data"] as { expiry_policy: string }).expiry_policy, "ALLOW");
-      assert.equal((fefoAllow.json["data"] as { blocked: boolean }).blocked, false);
+      assert.equal(fefoAllowExp.status, 200);
+      assert.equal((fefoAllowExp.json["data"] as { expiry_policy: string }).expiry_policy, "ALLOW");
+      assert.equal((fefoAllowExp.json["data"] as { blocked: boolean }).blocked, false);
+      assert.equal((fefoAllowExp.json["data"] as { has_expired_batches: boolean }).has_expired_batches, true);
+
+      // ALLOW + near-expiry (isolated ALLOW item with near-expiry batch)
+      const cleanAllowNearId = randomUUID();
+      await db.adminExec.query(
+        `INSERT INTO public.items (
+           id, accounting_entity_id, sku, name, uom_id, valuation_method,
+           inventory_account_id, cogs_account_id, revenue_account_id,
+           track_batches, track_expiry, expiry_policy, min_stock_scaled, is_active
+         )
+         SELECT $1, accounting_entity_id, 'MED-ALW-NEAR', 'Gauze Near Expiry', uom_id, 'fifo',
+                inventory_account_id, cogs_account_id, revenue_account_id,
+                true, true, 'ALLOW', 0, true
+         FROM public.items WHERE id = $2`,
+        [cleanAllowNearId, w.itemAllowId]
+      );
+      await httpJson(app, "POST", `/api/v1/entities/${w.aeA}/batches`, w.tokens.ownerA, {
+        aeId: w.aeA,
+        idempotencyKey: "idem-w2b-batch-alw-near",
+        body: {
+          item_id: cleanAllowNearId,
+          warehouse_id: w.whMainA,
+          lot_number: "ALW-NEAR-01",
+          quantity_on_hand_scaled: "1500",
+          received_date: "2026-05-01",
+          expiry_date: "2026-06-20",
+        },
+      });
+      const fefoAllowNear = await httpJson(
+        app,
+        "POST",
+        `/api/v1/entities/${w.aeA}/batches/fefo-allocate-preview`,
+        w.tokens.ownerA,
+        { aeId: w.aeA, body: { item_id: cleanAllowNearId, requested_quantity_scaled: "500", as_of_date: "2026-06-01" } }
+      );
+      assert.equal(fefoAllowNear.status, 200);
+      const anData = fefoAllowNear.json["data"] as {
+        expiry_policy: string; blocked: boolean; has_expired_batches: boolean; has_near_expiry_batches: boolean;
+      };
+      assert.equal(anData.expiry_policy, "ALLOW");
+      assert.equal(anData.blocked, false);
+      assert.equal(anData.has_expired_batches, false);
+      assert.equal(anData.has_near_expiry_batches, true);
+
+      // Verify zero inventory movement / FIFO layer / GL posting side effects from all FEFO previews
+      const invSideRes = await db.adminExec.query<{ mv_cnt: number; fifo_cnt: number }>(
+        `SELECT
+           (SELECT count(*)::int FROM public.stock_movements WHERE accounting_entity_id = $1) AS mv_cnt,
+           (SELECT count(*)::int FROM public.inventory_fifo_layers WHERE accounting_entity_id = $1) AS fifo_cnt`,
+        [w.aeA]
+      );
+      assert.equal(invSideRes.rows[0]?.mv_cnt, 0);
+      assert.equal(invSideRes.rows[0]?.fifo_cnt, 0);
 
       // --- C. Cross-Tenant FORCE RLS Proof on item_batches ---
       const crossBatchReadSql = await withTenantAppTransaction(db.runner, w.aeB, async (tx) => {
@@ -981,6 +1140,101 @@ describe("Wave 2B-1.1 — Barcodes, Batches Provenance, FEFO Policies, Notificat
       );
       assert.equal(eval2.status, 200);
       assert.equal((eval2.json["data"] as { alerts_generated_count: number }).alerts_generated_count, 0);
+
+      // --- E2. API + Direct SQL proof: global_enabled=false suppresses elective alerts while SECURITY_ALERT stays active ---
+      // Reject combined global_enabled=false + SECURITY_ALERT=false / in_app=false via API -> 422
+      const apiBypassGlobalSec = await httpJson(app, "PUT", "/api/v1/me/notification-preferences", w.tokens.ownerA, {
+        body: { global_enabled: false, categories: { SECURITY_ALERT: false } },
+      });
+      assert.equal(apiBypassGlobalSec.status, 422);
+
+      const apiBypassGlobalInApp = await httpJson(app, "PUT", "/api/v1/me/notification-preferences", w.tokens.ownerA, {
+        body: { global_enabled: false, channels: { in_app: false } },
+      });
+      assert.equal(apiBypassGlobalInApp.status, 422);
+
+      // Direct SQL attempting to disable SECURITY_ALERT or in_app alongside global_enabled=false MUST fail CHECK constraint
+      await assert.rejects(
+        () =>
+          withPrincipalAppTransaction(db.runner, w.pOwnerA, async (tx) => {
+            await tx.query(
+              `UPDATE public.notification_preferences
+               SET global_enabled = false,
+                   categories_json = jsonb_set(categories_json, '{SECURITY_ALERT}', 'false'::jsonb)
+               WHERE principal_id = $1 AND accounting_entity_id IS NULL`,
+              [w.pOwnerA]
+            );
+          }),
+        /chk_notif_prefs_security_alert_locked|check constraint/i
+      );
+
+      await assert.rejects(
+        () =>
+          withPrincipalAppTransaction(db.runner, w.pOwnerA, async (tx) => {
+            await tx.query(
+              `UPDATE public.notification_preferences
+               SET global_enabled = false,
+                   channels_json = jsonb_set(channels_json, '{in_app}', 'false'::jsonb)
+               WHERE principal_id = $1 AND accounting_entity_id IS NULL`,
+              [w.pOwnerA]
+            );
+          }),
+        /chk_notif_prefs_security_alert_locked|check constraint/i
+      );
+
+      // Direct SQL setting global_enabled = false (legitimate elective mute) succeeds while locks stay true
+      await withPrincipalAppTransaction(db.runner, w.pOwnerA, async (tx) => {
+        await tx.query(
+          `UPDATE public.notification_preferences
+           SET global_enabled = false
+           WHERE principal_id = $1`,
+          [w.pOwnerA]
+        );
+      });
+
+      // Add a new expiring batch (which WOULD trigger BATCH_EXPIRING if elective alerts were active) AND a real security audit log
+      await httpJson(app, "POST", `/api/v1/entities/${w.aeA}/batches`, w.tokens.ownerA, {
+        aeId: w.aeA,
+        idempotencyKey: "idem-w2b-batch-muted-exp",
+        body: {
+          item_id: w.itemAllowId,
+          warehouse_id: w.whMainA,
+          lot_number: "LOT-MUTED-TEST",
+          quantity_on_hand_scaled: "200",
+          received_date: "2026-05-01",
+          expiry_date: "2026-06-25",
+        },
+      });
+      await db.adminExec.query(
+        `INSERT INTO public.audit_logs (
+           id, accounting_entity_id, actor_user_id, actor_name, actor_role,
+           action, entity_table, entity_id, summary, request_id
+         ) VALUES ($1, $2, $3, 'System Security', 'owner', 'UNAUTHORIZED_ACCESS', 'principals', $3, 'Blocked unauthorized privilege escalation.', 'req-sec-01')`,
+        [randomUUID(), w.aeA, w.pOwnerA]
+      );
+
+      // Evaluate alerts on day 2026-06-02 while global_enabled=false on BOTH global & entity:
+      // Elective BATCH_EXPIRING / STOCK_LOW must NOT be generated, while SECURITY_ALERT MUST be generated!
+      const evalMuted = await httpJson(
+        app,
+        "POST",
+        `/api/v1/entities/${w.aeA}/notifications/evaluate-alerts`,
+        w.tokens.ownerA,
+        {
+          aeId: w.aeA,
+          body: { as_of_date: "2026-06-02", channel_dispatch: "in_app_only" },
+        }
+      );
+      assert.equal(evalMuted.status, 200);
+      const mutedData = evalMuted.json["data"] as {
+        alerts_generated_count: number;
+        alerts: { category: string; severity: string }[];
+        channel_results: Record<string, { status: string }>;
+      };
+      assert.equal(mutedData.alerts_generated_count, 1, "Only SECURITY_ALERT may generate when global_enabled=false");
+      assert.equal(mutedData.alerts[0]?.category, "SECURITY_ALERT");
+      assert.equal(mutedData.alerts[0]?.severity, "CRITICAL");
+      assert.equal(mutedData.channel_results["in_app"]?.status, "DELIVERED");
 
       // Zero accounting postings / journal_entries side-effects
       const glRes = await db.adminExec.query<{ je_cnt: number; post_cnt: number }>(

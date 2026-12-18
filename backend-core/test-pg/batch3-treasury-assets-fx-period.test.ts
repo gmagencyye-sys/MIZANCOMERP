@@ -427,7 +427,7 @@ async function getReq(
 }
 
 describe("Batch 3 Final V1.0 — Full PostgreSQL Integration & Accounting Integrity Suite", () => {
-  it("runs clean 0001..0015 forward-only migrations and completes full Treasury, Bank Recon, Expenses, Fixed Assets, FX Revaluation, Period Close/Reopen & Core Reports with zero reconciliation variance", async () => {
+  it("runs clean 0001..0021 forward-only migrations and completes full Treasury, Bank Recon, Expenses, Fixed Assets, FX Revaluation, Period Close/Reopen & Core Reports with zero reconciliation variance", async () => {
     const db = await createIsolatedDb("e2e");
     try {
       const migs = await runForwardOnlyMigrations(db.adminExec, DEFAULT_MIGRATIONS_DIR);

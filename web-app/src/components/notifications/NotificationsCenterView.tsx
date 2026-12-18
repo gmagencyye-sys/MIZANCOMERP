@@ -474,7 +474,9 @@ export const NotificationsCenterView: React.FC<NotificationsCenterViewProps> = (
                   onChange={(e) => setPrefs({ ...prefs, global_enabled: e.target.checked })}
                   className="rounded text-teal-600"
                 />
-                {isAr ? "تفعيل نظام الإشعارات والتنبيهات" : "Enable Notifications"}
+                {isAr
+                  ? "تفعيل التنبيهات الاختيارية (تبقى تنبيهات الأمان مفعّلة دائماً)"
+                  : "Enable Elective Notifications (Security Alerts Stay Active)"}
               </label>
 
               <label className="flex items-center gap-2 text-xs font-semibold text-slate-800 dark:text-slate-200">
@@ -566,7 +568,9 @@ export const NotificationsCenterView: React.FC<NotificationsCenterViewProps> = (
 
             <div className="pt-2">
               <span className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-2">
-                {isAr ? "فئات التنبيه المعتمدة (12 فئة)" : "Notification Categories (12 Canonical)"}
+                {isAr
+                  ? `فئات التنبيه المعتمدة (${CANONICAL_WEB_NOTIFICATION_CATEGORIES.length} فئة)`
+                  : `Notification Categories (${CANONICAL_WEB_NOTIFICATION_CATEGORIES.length} Canonical)`}
               </span>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-slate-700 dark:text-slate-300">
                 {CANONICAL_WEB_NOTIFICATION_CATEGORIES.map((cat) => {

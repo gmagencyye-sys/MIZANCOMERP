@@ -354,7 +354,7 @@ describe("Wave 2B — Barcodes, Batches, FEFO Preview & M51 Notifications Center
     assert.equal(fefoJson.data.allocations[1]?.allocated_quantity_scaled, "1000");
   });
 
-  it("5. manages user notification preferences (all 12 categories, SECURITY_ALERT lock, fail-closed channels) and evaluates live alerts", async () => {
+  it("5. manages user notification preferences (all 13 categories, SECURITY_ALERT lock, fail-closed channels) and evaluates live alerts", async () => {
     // Get default preferences
     const getPrefsRes = await app.request("/api/v1/me/notification-preferences", {
       method: "GET",
@@ -369,6 +369,7 @@ describe("Wave 2B — Barcodes, Batches, FEFO Preview & M51 Notifications Center
     assert.equal(prefs.global_enabled, true);
     assert.equal(prefs.expiry_alerts_enabled, true);
     assert.equal(prefs.categories["SECURITY_ALERT"], true);
+    assert.equal(prefs.categories["RECONCILIATION_ALERT"], true);
 
     // Reject attempt to disable SECURITY_ALERT or in_app -> 422
     const disableSecRes = await app.request("/api/v1/me/notification-preferences", {
@@ -523,40 +524,158 @@ describe("Wave 2B — Barcodes, Batches, FEFO Preview & M51 Notifications Center
     assert.equal(viewerBatchRes.status, 403);
   });
 
-  it("7. enforces FEFO policies (ALLOW / WARN / BLOCK) and flags near-expiry batches with zero GL side-effects", async () => {
-    // Check FEFO allocation preview with near-expiry flagging
-    const fefoNearRes = await app.request(`/api/v1/entities/${aeAlphaId}/batches/fefo-allocate-preview`, {
-      method: "POST",
+  it("7. enforces FEFO policies (ALLOW / WARN / BLOCK) across both expired and near-expiry batches with zero GL side-effects", async () => {
+    const policies = ["ALLOW", "WARN", "BLOCK"] as const;
+    for (const policy of policies) {
+      // Near-expiry case: item has batch expiring 2026-06-15 (within 30d of 2026-06-01)
+      const nearItemId = randomUUID();
+      repo.itemExpiryPolicies?.set(nearItemId, policy);
+      await app.request(`/api/v1/entities/${aeAlphaId}/batches`, {
+        method: "POST",
+        headers: {
+          Authorization: "Bearer tok-owner-alpha-long",
+          "Content-Type": "application/json",
+          "Idempotency-Key": `idem-fefo-near-${policy}`,
+        },
+        body: JSON.stringify({
+          item_id: nearItemId,
+          warehouse_id: testWarehouseId,
+          lot_number: `LOT-NEAR-${policy}`,
+          quantity_on_hand_scaled: "1000",
+          received_date: "2026-05-01",
+          expiry_date: "2026-06-15",
+        }),
+      });
+
+      const nearRes = await app.request(`/api/v1/entities/${aeAlphaId}/batches/fefo-allocate-preview`, {
+        method: "POST",
+        headers: {
+          Authorization: "Bearer tok-owner-alpha-long",
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          item_id: nearItemId,
+          warehouse_id: testWarehouseId,
+          requested_quantity_scaled: "500",
+          as_of_date: "2026-06-01",
+        }),
+      });
+      assert.equal(nearRes.status, 200);
+      const nearData = (await nearRes.json()) as {
+        data: {
+          expiry_policy: string;
+          blocked: boolean;
+          has_expired_batches: boolean;
+          has_near_expiry_batches: boolean;
+          allocated_quantity_scaled: string;
+          allocations: { is_expired: boolean; is_expiring_soon: boolean; warning: string | null }[];
+        };
+      };
+      assert.equal(nearData.data.expiry_policy, policy);
+      assert.equal(nearData.data.blocked, false, `${policy} + near-expiry must warn without blocking`);
+      assert.equal(nearData.data.has_expired_batches, false);
+      assert.equal(nearData.data.has_near_expiry_batches, true);
+      assert.equal(nearData.data.allocated_quantity_scaled, "500");
+      assert.equal(nearData.data.allocations[0]?.is_expiring_soon, true);
+      assert.ok(nearData.data.allocations[0]?.warning?.includes("near expiry"));
+
+      // Expired case: batch expired 2026-05-15 (< as_of 2026-06-01)
+      const expItemId = randomUUID();
+      repo.itemExpiryPolicies?.set(expItemId, policy);
+      await app.request(`/api/v1/entities/${aeAlphaId}/batches`, {
+        method: "POST",
+        headers: {
+          Authorization: "Bearer tok-owner-alpha-long",
+          "Content-Type": "application/json",
+          "Idempotency-Key": `idem-fefo-exp-${policy}`,
+        },
+        body: JSON.stringify({
+          item_id: expItemId,
+          warehouse_id: testWarehouseId,
+          lot_number: `LOT-EXP-${policy}`,
+          quantity_on_hand_scaled: "1000",
+          received_date: "2026-01-01",
+          expiry_date: "2026-05-15",
+        }),
+      });
+
+      const expRes = await app.request(`/api/v1/entities/${aeAlphaId}/batches/fefo-allocate-preview`, {
+        method: "POST",
+        headers: {
+          Authorization: "Bearer tok-owner-alpha-long",
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          item_id: expItemId,
+          warehouse_id: testWarehouseId,
+          requested_quantity_scaled: "500",
+          as_of_date: "2026-06-01",
+        }),
+      });
+      assert.equal(expRes.status, 200);
+      const expData = (await expRes.json()) as {
+        data: {
+          expiry_policy: string;
+          blocked: boolean;
+          has_expired_batches: boolean;
+          allocated_quantity_scaled: string;
+          allocations: { is_expired: boolean; warning: string | null }[];
+        };
+      };
+      assert.equal(expData.data.expiry_policy, policy);
+      assert.equal(expData.data.has_expired_batches, true);
+      assert.equal(expData.data.blocked, policy === "BLOCK", `${policy} + expired blocked flag mismatch`);
+      assert.equal(expData.data.allocated_quantity_scaled, "500");
+      assert.equal(expData.data.allocations[0]?.is_expired, true);
+      assert.ok(expData.data.allocations[0]?.warning?.includes("expired on"));
+    }
+
+    assert.equal(repo.journalEntries.size, 0, "FEFO preview must NEVER create financial journal entries");
+  });
+
+  it("8. proves global_enabled=false (global & entity) suppresses elective alerts while SECURITY_ALERT remains unconditionally active", async () => {
+    // Reject disabling SECURITY_ALERT or in_app alongside global_enabled=false -> 422
+    const combinedBypass1 = await app.request("/api/v1/me/notification-preferences", {
+      method: "PUT",
       headers: {
         Authorization: "Bearer tok-owner-alpha-long",
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        item_id: testItemId,
-        warehouse_id: testWarehouseId,
-        requested_quantity_scaled: "1000",
-        as_of_date: "2026-06-01",
+        global_enabled: false,
+        categories: { SECURITY_ALERT: false },
       }),
     });
-    assert.equal(fefoNearRes.status, 200);
-    const fefoNearJson = (await fefoNearRes.json()) as {
-      data: {
-        blocked: boolean;
-        has_expired_batches: boolean;
-        has_near_expiry_batches: boolean;
-        allocations: { lot_number: string; is_expiring_soon: boolean; warning: string | null }[];
-      };
-    };
-    assert.equal(fefoNearJson.data.blocked, false);
-    assert.equal(fefoNearJson.data.has_near_expiry_batches, true);
-    assert.equal(fefoNearJson.data.allocations[0]?.lot_number, "LOT-2026-B");
-    assert.equal(fefoNearJson.data.allocations[0]?.is_expiring_soon, true);
-    assert.ok(fefoNearJson.data.allocations[0]?.warning?.includes("near expiry"));
-  });
+    assert.equal(combinedBypass1.status, 422);
 
-  it("8. proves global_enabled=false suppresses elective alerts while SECURITY_ALERT remains unconditionally active", async () => {
-    // Set global_enabled = false
-    const disableRes = await app.request("/api/v1/me/notification-preferences", {
+    const combinedBypass2 = await app.request("/api/v1/me/notification-preferences", {
+      method: "PUT",
+      headers: {
+        Authorization: "Bearer tok-owner-alpha-long",
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        global_enabled: false,
+        channels: { in_app: false },
+      }),
+    });
+    assert.equal(combinedBypass2.status, 422);
+
+    // Disable global_enabled at both global & entity scopes
+    const disableGlobalRes = await app.request("/api/v1/me/notification-preferences", {
+      method: "PUT",
+      headers: {
+        Authorization: "Bearer tok-owner-alpha-long",
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        accounting_entity_id: null,
+        global_enabled: false,
+      }),
+    });
+    assert.equal(disableGlobalRes.status, 200);
+
+    const disableEntityRes = await app.request("/api/v1/me/notification-preferences", {
       method: "PUT",
       headers: {
         Authorization: "Bearer tok-owner-alpha-long",
@@ -567,27 +686,44 @@ describe("Wave 2B — Barcodes, Batches, FEFO Preview & M51 Notifications Center
         global_enabled: false,
       }),
     });
-    assert.equal(disableRes.status, 200);
-    const updated = (await disableRes.json()) as { data: { global_enabled: boolean; categories: Record<string, boolean> } };
+    assert.equal(disableEntityRes.status, 200);
+    const updated = (await disableEntityRes.json()) as {
+      data: { global_enabled: boolean; categories: Record<string, boolean>; channels: Record<string, boolean> };
+    };
     assert.equal(updated.data.global_enabled, false);
     assert.equal(updated.data.categories["SECURITY_ALERT"], true);
+    assert.equal(updated.data.channels["in_app"], true);
 
-    // Evaluate alerts: elective batch alerts must be skipped (count = 0)
+    // Inject a genuine security audit event while global_enabled=false
+    const secAuditId = randomUUID();
+    repo.securityAuditEvents?.push({
+      id: secAuditId,
+      accountingEntityId: aeAlphaId,
+      action: "UNAUTHORIZED_ACCESS",
+      summary: "Blocked unauthorized cross-entity attempt from suspicious session.",
+      createdAtUtc: "2026-06-01T10:05:00.000Z",
+    });
+
+    // Evaluate alerts: elective batch alerts MUST be skipped, while SECURITY_ALERT MUST be generated
     const evalRes = await app.request(`/api/v1/entities/${aeAlphaId}/notifications/evaluate-alerts`, {
       method: "POST",
       headers: {
         Authorization: "Bearer tok-owner-alpha-long",
         "Content-Type": "application/json",
       },
-      body: JSON.stringify({ channel_dispatch: "in_app_only" }),
+      body: JSON.stringify({ as_of_date: "2026-06-01", channel_dispatch: "in_app_only" }),
     });
     assert.equal(evalRes.status, 200);
     const evalData = (await evalRes.json()) as {
-      data: { alerts_generated_count: number; channel_results: Record<string, { status: string }> };
+      data: {
+        alerts_generated_count: number;
+        alerts: { category: string; severity: string }[];
+        channel_results: Record<string, { status: string }>;
+      };
     };
-    // Elective batch alerts suppressed
-    assert.equal(evalData.data.alerts_generated_count, 0);
-    // in_app delivery remains ready and active
+    assert.equal(evalData.data.alerts_generated_count, 1);
+    assert.equal(evalData.data.alerts[0]?.category, "SECURITY_ALERT");
+    assert.equal(evalData.data.alerts[0]?.severity, "CRITICAL");
     assert.equal(evalData.data.channel_results["in_app"]?.status, "DELIVERED");
   });
 });

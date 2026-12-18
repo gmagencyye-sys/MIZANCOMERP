@@ -45,6 +45,14 @@ function normalizeDate(val: unknown): string {
   return s.length >= 10 ? s.slice(0, 10) : s;
 }
 
+function parseIsoDateUtcDay(iso: string): number {
+  const parts = iso.split("-");
+  const y = Number.parseInt(parts[0] ?? "1970", 10);
+  const m = Number.parseInt(parts[1] ?? "1", 10);
+  const d = Number.parseInt(parts[2] ?? "1", 10);
+  return Math.trunc(Date.UTC(y, m - 1, d) / 86_400_000);
+}
+
 function normalizeIsoTs(val: unknown): string {
   if (val instanceof Date) return val.toISOString();
   const s = String(val ?? "");
@@ -896,8 +904,7 @@ export function createPgWave2bPersistencePort(runner: PgSessionRunner): MizanWav
             const isExpired = b.status === "EXPIRED" || Boolean(expStr && expStr < asOf);
             let isNearExpiry = false;
             if (!isExpired && expStr && expStr >= asOf) {
-              const diffMs = new Date(expStr).getTime() - new Date(asOf).getTime();
-              const diffDays = diffMs / (1000 * 60 * 60 * 24);
+              const diffDays = parseIsoDateUtcDay(expStr) - parseIsoDateUtcDay(asOf);
               if (diffDays <= 30) {
                 isNearExpiry = true;
               }
@@ -1246,10 +1253,24 @@ export function createPgWave2bPersistencePort(runner: PgSessionRunner): MizanWav
       try {
         return await withTenantAppTransaction(runner, aeId, async (tx) => {
           const prefs = await resolvePrefsInTx(tx, principalId, aeId, false);
+          let globalMasterEnabled = true;
+          if (prefs.accounting_entity_id !== null) {
+            const globalMasterRes = await tx.query<{ global_enabled: boolean }>(
+              `SELECT global_enabled
+               FROM public.notification_preferences
+               WHERE principal_id = $1 AND accounting_entity_id IS NULL
+               LIMIT 1`,
+              [principalId]
+            );
+            if (globalMasterRes.rows[0]) {
+              globalMasterEnabled = globalMasterRes.rows[0].global_enabled;
+            }
+          }
+          const effectiveElectiveEnabled = prefs.global_enabled && globalMasterEnabled;
           const leadDays = Math.max(1, Math.min(3650, prefs.expiry_lead_days || 30));
           const generatedAlerts: NotificationOutput[] = [];
 
-          if (prefs.global_enabled) {
+          if (effectiveElectiveEnabled) {
             if (prefs.expiry_alerts_enabled) {
               const batchRows = await tx.query<{
                 batch_id: string;

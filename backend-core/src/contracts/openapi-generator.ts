@@ -2974,7 +2974,7 @@ export function buildMizanOpenApi31Document(): Record<string, unknown> {
               required: [
                 "item_id", "requested_quantity_scaled", "allocated_quantity_scaled",
                 "remaining_unallocated_scaled", "allocations", "expiry_policy",
-                "has_expired_batches", "blocked", "message"
+                "has_expired_batches", "has_near_expiry_batches", "blocked", "message"
               ],
               properties: {
                 item_id: { type: "string", format: "uuid" },
@@ -2989,7 +2989,7 @@ export function buildMizanOpenApi31Document(): Record<string, unknown> {
                     required: [
                       "batch_id", "lot_number", "warehouse_id", "expiry_date",
                       "status", "available_quantity_scaled", "allocated_quantity_scaled",
-                      "is_expired", "warning"
+                      "is_expired", "is_expiring_soon", "warning"
                     ],
                     properties: {
                       batch_id: { type: "string", format: "uuid" },
@@ -3000,12 +3000,14 @@ export function buildMizanOpenApi31Document(): Record<string, unknown> {
                       available_quantity_scaled: { type: "string" },
                       allocated_quantity_scaled: { type: "string" },
                       is_expired: { type: "boolean" },
+                      is_expiring_soon: { type: "boolean" },
                       warning: { type: ["string", "null"] },
                     },
                   },
                 },
                 expiry_policy: { type: "string", enum: ["ALLOW", "WARN", "BLOCK"] },
                 has_expired_batches: { type: "boolean" },
+                has_near_expiry_batches: { type: "boolean" },
                 blocked: { type: "boolean" },
                 message: { type: "string" },
               },
